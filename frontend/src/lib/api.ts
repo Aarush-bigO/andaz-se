@@ -7,8 +7,10 @@ import type {
   RecipeProject,
 } from "./types";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(`${API_BASE}${url}`, init);
   if (!res.ok) {
     const detail = await res.text();
     throw new Error(detail || `Request failed (${res.status})`);
