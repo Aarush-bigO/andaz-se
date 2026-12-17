@@ -7,15 +7,18 @@ import {
   ArrowUpRight,
   Camera,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   Flame,
   MessageSquarePlus,
   RefreshCw,
+  Search,
   Share2,
   ShoppingBag,
   Sparkles,
   Square,
+  Star,
   Upload,
   Video,
   X,
@@ -36,9 +39,26 @@ import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
+import { WinterCarousel, type WinterPreset } from "./WinterCarousel";
 
 type ActiveTab = "recipe" | "cues" | "pan-check" | "pantry";
 type CaptureMode = "upload" | "camera";
+type StepFilter = "all" | "with-cue" | "needs-clarify" | "high-gap";
+
+const DISCOVERY_CITIES_AND_DISHES = [
+  "Gajar Ka Halwa · Delhi",
+  "Sarson Ka Saag · Amritsar",
+  "Adrak Masala Chai · Mumbai",
+  "Gond Ke Ladoo · Jaipur",
+  "Moong Dal Halwa · Lucknow",
+  "Til-Gud Chikki · Pune",
+  "Undhiyu · Ahmedabad",
+  "Nolen Gur Payesh · Kolkata",
+  "Pindi Chole · Chandigarh",
+  "Pesarattu Ginger · Hyderabad",
+  "Ragi Mudde · Bengaluru",
+  "Filter Kaapi · Chennai",
+];
 
 const PIPELINE_STAGES = [
   "1. Upload to S3",
@@ -52,6 +72,9 @@ export function AndaazWorkspace() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("recipe");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [stepFilter, setStepFilter] = useState<StepFilter>("all");
+  const [showAllDiscovery, setShowAllDiscovery] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -362,47 +385,117 @@ export function AndaazWorkspace() {
     frameDialogRef.current?.showModal();
   }
 
+  function handleSelectPreset(preset: WinterPreset) {
+    if (preset.id === "halwa") {
+      const demo = projects.find((p) => p.id === "demo-gajar-halwa");
+      if (demo) {
+        setSelectedId(demo.id);
+        setActiveTab("recipe");
+        document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+        pushToast("Loaded Showcase", "Showing Dadi's Winter Gajar Ka Halwa.", "info");
+        return;
+      }
+    }
+    setUploadTitle(preset.title);
+    setUploadDish(preset.dish);
+    setUploadCook(preset.cook);
+    setUploadTranscript(preset.script);
+    setModalOpen(true);
+    uploadDialogRef.current?.showModal();
+    pushToast("Preset Loaded", `Ready to upload or record "${preset.dish}".`, "info");
+  }
+
   const isLiveAws = Boolean(health?.active_llm_provider || health?.has_aws_s3);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredSteps = (activeProject?.steps ?? []).filter((step) => {
+    const linkedCues = (activeProject?.vague_cues ?? []).filter((c) =>
+      step.cue_ids.includes(c.id),
+    );
+    if (stepFilter === "with-cue" && linkedCues.length === 0) return false;
+    if (
+      stepFilter === "needs-clarify" &&
+      !linkedCues.some((c) => !c.clarified_by_cook)
+    ) {
+      return false;
+    }
+    if (
+      stepFilter === "high-gap" &&
+      !linkedCues.some((c) => c.ambiguity_score >= 0.85)
+    ) {
+      return false;
+    }
+    if (!normalizedQuery) return true;
+    const haystack = [
+      step.title,
+      step.spoken_instruction,
+      step.structured_instruction,
+      step.original_phrase,
+      ...step.ingredients_used,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
+
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <Flame size={20} />
+    <>
+      {/* Sticky Swiggy-Style Top Navigation Bar */}
+      <header className="sticky-header">
+        <div className="sticky-header-inner">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">
+              <Flame size={20} />
+            </div>
+            <div>
+              <h1 className="brand-title">Andaaz Se</h1>
+              <p className="brand-sub">
+                {activeProject ? `${activeProject.cook_name}'s Archive` : "Winter Hacks"} · AWS Strands
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="brand-title">Andaaz Se</h1>
-            <p className="brand-sub">Winter Hacks · AWS Strands Agents + Transcribe + S3</p>
+
+          <search className="header-search-wrap">
+            <Search size={16} className="header-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search steps, cues, or ingredients"
+              placeholder='Search steps, "thoda sa", or ingredients...'
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="header-search-input"
+            />
+          </search>
+
+          <div className="topbar-actions">
+            <span className={`status-pill ${isLiveAws ? "live" : ""}`}>
+              <Sparkles size={14} aria-hidden="true" />
+              {health
+                ? health.active_llm_provider
+                  ? `Strands: ${health.active_llm_provider}`
+                  : "Local Sandbox"
+                : "Connecting..."}
+            </span>
+
+            <a href="#studio-workspace" className="btn btn-compact">
+              Studio
+            </a>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-compact"
+              onClick={() => {
+                setModalOpen(true);
+                uploadDialogRef.current?.showModal();
+              }}
+            >
+              Save a recipe <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
           </div>
-        </div>
-
-        <div className="topbar-actions">
-          <span className={`status-pill ${isLiveAws ? "live" : ""}`}>
-            <Sparkles size={14} aria-hidden="true" />
-            {health
-              ? health.active_llm_provider
-                ? `Strands: ${health.active_llm_provider}`
-                : "Local Sandbox (add keys in .env)"
-              : "Connecting..."}
-          </span>
-
-          <a href="#how-it-works" className="btn">
-            How it works
-          </a>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setModalOpen(true);
-              uploadDialogRef.current?.showModal();
-            }}
-          >
-            Save a recipe <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
         </div>
       </header>
+
+      <div className="app-shell">
 
       {/* Editorial Hero */}
       <section className="editorial-hero" aria-labelledby="hero-heading">
@@ -499,6 +592,44 @@ export function AndaazWorkspace() {
         <span>Every &ldquo;thoda sa&rdquo; stays visual.</span>
         <span>Every voice answer merges cleanly.</span>
       </div>
+
+      {/* Swiggy-Style 2-Column Hero Bento Cards */}
+      <section className="bento-row" aria-label="Primary actions">
+        <button
+          type="button"
+          className="bento-card"
+          onClick={() => {
+            setModalOpen(true);
+            uploadDialogRef.current?.showModal();
+          }}
+        >
+          <span className="bento-eyebrow">VIDEO → LIVING RECIPE</span>
+          <strong className="bento-title">Preserve a Kitchen Video</strong>
+          <span className="bento-sub">Upload clip or use webcam · AWS Transcribe + Strands</span>
+          <span className="bento-pill">S3 + FRAME BURSTING</span>
+          <span className="bento-cta">Start Recording →</span>
+        </button>
+
+        <button
+          type="button"
+          className="bento-card"
+          onClick={() => {
+            setActiveTab("pan-check");
+            document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <span className="bento-eyebrow">COOK ALONG + GROCERIES</span>
+          <strong className="bento-title">Live Pan &amp; Pantry Coach</strong>
+          <span className="bento-sub">Drag compare slider &amp; optimize Blinkit / Zepto / Instamart</span>
+          <span className="bento-pill">REAL-TIME CHECKPOINT</span>
+          <span className="bento-cta">Check My Pan →</span>
+        </button>
+      </section>
+
+      {/* Swiggy-Style Horizontal Carousel */}
+      <WinterCarousel onSelectPreset={handleSelectPreset} />
+
+      <div className="section-divider" />
 
       <section id="how-it-works" aria-label="How Andaaz Se works">
         <ol className="how-grid">
@@ -687,7 +818,7 @@ export function AndaazWorkspace() {
                 </button>
               </div>
 
-              {/* Panel 1: Visual Recipe */}
+              {/* Panel 1: Visual Recipe (Swiggy-Style Filter Strip + Borderless Cards) */}
               <div role="tabpanel" aria-labelledby="tab-recipe" hidden={activeTab !== "recipe"}>
                 <div className="panel-body">
                   {activeProject.video_url && (
@@ -706,88 +837,124 @@ export function AndaazWorkspace() {
                     </div>
                   )}
 
-                  <div className="steps-grid">
-                    {activeProject.steps.map((step) => (
-                      <article key={step.step_number} className="card">
-                        <div className="step-header">
-                          <span className="step-badge">
-                            Step {step.step_number}
-                            {step.original_phrase ? ` · "${step.original_phrase}"` : ""}
-                          </span>
-                          <span className="timestamp-badge">
-                            <Clock size={12} style={{ display: "inline", marginInlineEnd: 4 }} />
-                            {step.start_sec.toFixed(0)}s – {step.end_sec.toFixed(0)}s
-                          </span>
-                        </div>
+                  <div className="filter-strip" role="group" aria-label="Filter visual steps">
+                    {(
+                      [
+                        ["all", `All Steps (${activeProject.steps.length})`],
+                        ["with-cue", 'Has "Thoda Sa" Cue'],
+                        ["needs-clarify", "Needs Cook Answer"],
+                        ["high-gap", "High Ambiguity 85%+"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="filter-pill"
+                        aria-pressed={stepFilter === key}
+                        onClick={() => setStepFilter(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
 
-                        <h3 className="step-title">{step.title}</h3>
-
-                        {step.visual_checkpoint.reference_frame_url && (
-                          <FrameWithBoxes
-                            src={step.visual_checkpoint.reference_frame_url}
-                            alt={step.visual_checkpoint.label}
-                            boxes={step.visual_checkpoint.boxes}
-                            onClick={() =>
-                              openFrameZoom(
-                                step.visual_checkpoint.reference_frame_url,
-                                `Step ${step.step_number}: ${step.visual_checkpoint.label}`,
-                              )
-                            }
-                            ariaLabel={`Inspect reference frame for Step ${step.step_number}`}
-                          />
-                        )}
-
-                        <blockquote className="spoken-quote">
-                          <strong>{activeProject.cook_name}:</strong> &ldquo;
-                          {step.spoken_instruction}&rdquo;
-                        </blockquote>
-
-                        <p style={{ margin: 0 }}>{step.structured_instruction}</p>
-
-                        {step.ingredients_used.length > 0 && (
-                          <div className="pill-row">
-                            {step.ingredients_used.map((ing) => (
-                              <span key={ing} className="pill">
-                                {ing}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="checkpoint-list">
-                          <div className="checkpoint-row">
-                            <strong>Look for:</strong>
-                            <span>{step.visual_checkpoint.expected_color}</span>
-                          </div>
-                          <div className="checkpoint-row">
-                            <strong>Texture:</strong>
-                            <span>{step.visual_checkpoint.expected_texture}</span>
-                          </div>
-                          <div className="checkpoint-row">
-                            <strong>Sound/Aroma:</strong>
-                            <span>{step.visual_checkpoint.aroma_sound_cue}</span>
-                          </div>
-                          <div className="checkpoint-row">
-                            <strong>Avoid:</strong>
-                            <span>{step.visual_checkpoint.failure_sign}</span>
-                          </div>
-                        </div>
-
+                  {filteredSteps.length === 0 ? (
+                    <div className="card">
+                      <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+                        No steps match your current filter/search.{" "}
                         <button
                           type="button"
                           className="btn"
+                          style={{ marginInlineStart: "0.5rem" }}
                           onClick={() => {
-                            setPanStepNumber(step.step_number);
-                            setPanResult(null);
-                            setActiveTab("pan-check");
+                            setSearchQuery("");
+                            setStepFilter("all");
                           }}
                         >
-                          <Camera size={16} aria-hidden="true" />
-                          Check My Pan Against Step {step.step_number}
+                          Clear Filters
                         </button>
-                      </article>
-                    ))}
-                  </div>
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="borderless-steps-grid">
+                      {filteredSteps.map((step) => (
+                        <article key={step.step_number} className="borderless-step-card">
+                          <div className="borderless-media-wrap">
+                            {step.visual_checkpoint.reference_frame_url && (
+                              <FrameWithBoxes
+                                src={step.visual_checkpoint.reference_frame_url}
+                                alt={step.visual_checkpoint.label}
+                                boxes={step.visual_checkpoint.boxes}
+                                onClick={() =>
+                                  openFrameZoom(
+                                    step.visual_checkpoint.reference_frame_url,
+                                    `Step ${step.step_number}: ${step.visual_checkpoint.label}`,
+                                  )
+                                }
+                                ariaLabel={`Inspect reference frame for Step ${step.step_number}`}
+                              />
+                            )}
+                            <span className="media-top-pill">
+                              {step.original_phrase ? `"${step.original_phrase}"` : `Step ${step.step_number}`}
+                            </span>
+                            <div className="media-bottom-scrim">
+                              <span>STEP {step.step_number}</span>
+                              <span>
+                                {step.start_sec.toFixed(0)}s – {step.end_sec.toFixed(0)}s
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="borderless-meta">
+                            <h3 className="meta-line-title" title={step.title}>
+                              {step.title}
+                            </h3>
+                            <div className="meta-line-trust">
+                              <span className="trust-star" aria-hidden="true">
+                                <Star size={11} fill="currentColor" />
+                              </span>
+                              <strong>Visual Checkpoint</strong>
+                              <span aria-hidden="true">&middot;</span>
+                              <span>{step.estimated_measure}</span>
+                            </div>
+                            <p className="meta-line-quote" title={step.spoken_instruction}>
+                              {activeProject.cook_name}: &ldquo;{step.spoken_instruction}&rdquo;
+                            </p>
+                            <p className="meta-line-sub">
+                              Look for: {step.visual_checkpoint.expected_color}
+                            </p>
+
+                            <div className="borderless-actions">
+                              <button
+                                type="button"
+                                className="btn btn-compact"
+                                onClick={() => {
+                                  setPanStepNumber(step.step_number);
+                                  setPanResult(null);
+                                  setActiveTab("pan-check");
+                                }}
+                              >
+                                <Camera size={14} aria-hidden="true" />
+                                Check Pan
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-compact"
+                                onClick={() =>
+                                  openFrameZoom(
+                                    step.visual_checkpoint.reference_frame_url,
+                                    `Step ${step.step_number}: ${step.structured_instruction}`,
+                                  )
+                                }
+                              >
+                                Full Checkpoint
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1284,6 +1451,141 @@ export function AndaazWorkspace() {
       </dialog>
 
       <ToastRegion toasts={toasts} onDismiss={dismissToast} suppressed={modalOpen} />
+
+      {/* Swiggy-Style Feature Promo Banner */}
+      {activeProject && (
+        <section className="promo-banner" aria-label="WhatsApp Voice Clarification Flow">
+          <div>
+            <span className="eyebrow">ZERO APP INSTALL FOR FAMILY</span>
+            <h2 className="section-heading-lg" style={{ marginBlockStart: "0.4rem" }}>
+              Send Dadi a 1-tap voice question link on WhatsApp
+            </h2>
+            <p style={{ margin: "0.5rem 0 0", color: "var(--text-secondary)", maxInlineSize: "52ch" }}>
+              She opens `/ask/{activeProject.ask_token || "token"}` on her phone, sees the exact
+              kadai frame, taps the mic to explain &ldquo;thoda sa&rdquo; in Hindi or English, and
+              Strands Agents merge her words straight into the recipe.
+            </p>
+            <div className="hero-cta-row" style={{ marginBlockStart: "1.1rem" }}>
+              <button type="button" className="btn btn-primary" onClick={copyAskLink}>
+                <Copy size={15} aria-hidden="true" />
+                Copy Cook Voice Link
+              </button>
+              {activeProject.ask_token && (
+                <Link href={`/ask/${activeProject.ask_token}`} className="btn">
+                  Preview /ask Page ↗
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="promo-phone-mock" aria-hidden="true">
+            <div className="phone-notch" />
+            <div className="phone-screen">
+              <span className="step-badge" style={{ width: "fit-content" }}>
+                ✋ &ldquo;thoda sa&rdquo; · 00:14
+              </span>
+              <p style={{ margin: "0.35rem 0", fontSize: "0.85rem", fontWeight: 600 }}>
+                Dadi, 2 spoons or 3 spoons of desi ghee for 1 kg carrots?
+              </p>
+              <span className="btn btn-primary btn-compact" style={{ pointerEvents: "none" }}>
+                Tap Mic &amp; Answer
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Swiggy-Style 4-Column Discovery Grid */}
+      <section className="swiggy-section" aria-label="Regional winter recipes to preserve">
+        <h2 className="section-heading-lg" style={{ marginBlockEnd: "1rem" }}>
+          Winter dishes &amp; cues to preserve across India
+        </h2>
+        <div className="discovery-grid">
+          {(showAllDiscovery
+            ? DISCOVERY_CITIES_AND_DISHES
+            : DISCOVERY_CITIES_AND_DISHES.slice(0, 7)
+          ).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className="discovery-pill"
+              onClick={() => {
+                setUploadDish(item.split("·")[0].trim());
+                setUploadTitle(`${item.split("·")[0].trim()} Family Recipe`);
+                setModalOpen(true);
+                uploadDialogRef.current?.showModal();
+              }}
+            >
+              {item}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="discovery-pill discovery-more"
+            onClick={() => setShowAllDiscovery((prev) => !prev)}
+          >
+            {showAllDiscovery ? "Show Less" : "Show More"}{" "}
+            <ChevronDown
+              size={16}
+              style={{
+                transform: showAllDiscovery ? "rotate(180deg)" : undefined,
+                transition: "transform 0.15s ease",
+              }}
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* Swiggy-Style Multi-Column Footer */}
+      <footer className="site-footer">
+        <div className="footer-grid">
+          <div>
+            <div className="brand">
+              <div className="brand-mark" aria-hidden="true">
+                <Flame size={18} />
+              </div>
+              <span className="brand-title" style={{ fontSize: "1.35rem" }}>
+                Andaaz Se
+              </span>
+            </div>
+            <p className="hint" style={{ marginBlockStart: "0.75rem", maxInlineSize: "28ch" }}>
+              Built from scratch for Winter Hacks · Bharat Builds Tour by Team Infinity.
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h3>Explore</h3>
+            <a href="#studio-workspace">Visual Studio</a>
+            <a href="#how-it-works">How It Works</a>
+            {activeProject && <Link href={`/r/${activeProject.id}`}>Family Recipe Card</Link>}
+            {activeProject?.ask_token && (
+              <Link href={`/ask/${activeProject.ask_token}`}>Cook Voice Link</Link>
+            )}
+          </div>
+
+          <div className="footer-col">
+            <h3>AWS Architecture</h3>
+            <span>AWS Strands Agents</span>
+            <span>Amazon S3 Storage</span>
+            <span>AWS Transcribe (hi-IN)</span>
+            <span>Amazon Bedrock Vision</span>
+          </div>
+
+          <div className="footer-col">
+            <h3>Team Infinity</h3>
+            <span>Aarush Bharti (@aarush_21)</span>
+            <span>Vansh Parmar (@vanshparmar)</span>
+            <a
+              href="https://github.com/Aarush-bigO/andaz-se"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Repository ↗
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
+    </>
   );
 }
