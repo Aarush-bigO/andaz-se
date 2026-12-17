@@ -26,11 +26,11 @@ cp .env.example .env
 # Fill in ANTHROPIC_API_KEY, OPENAI_API_KEY, or AWS credentials (S3 + Transcribe + Bedrock)
 ```
 
-### 2. Run Backend (`http://127.0.0.1:8000`)
+### 2. Run Backend (`http://127.0.0.1:8001`)
 ```bash
 cd backend
 uv sync
-uv run uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8001
 ```
 
 ### 3. Run Frontend (`http://localhost:3000`)
