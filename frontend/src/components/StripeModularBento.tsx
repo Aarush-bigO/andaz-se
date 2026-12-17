@@ -55,7 +55,14 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
 
           <div className="live-cue-stage">
             <div className="live-cue-preview">
-              <img src={current.frame} alt={current.phrase} />
+              {LIVE_CYCLES.map((item, idx) => (
+                <img
+                  key={item.time}
+                  src={item.frame}
+                  alt={item.phrase}
+                  className={`live-cue-img ${idx === cycleIdx ? "active" : ""}`}
+                />
+              ))}
               <span className="live-scan-beam" aria-hidden="true" />
               <span className="media-top-pill">{current.badge}</span>
             </div>

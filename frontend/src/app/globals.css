@@ -62,11 +62,21 @@ select {
 
 .app-shell {
   max-inline-size: 1240px;
+  inline-size: 100%;
   margin-inline: auto;
   padding-block: 1.25rem 4rem;
   padding-inline: clamp(1rem, 3vw, 2.25rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.25rem;
+  overflow-x: clip;
+}
+
+.app-shell > *,
+.swiggy-section,
+.stripe-rail-section,
+.editorial-hero > * {
+  min-inline-size: 0;
 }
 
 .topbar {
@@ -2030,6 +2040,17 @@ dialog.app-dialog::backdrop {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+
+.live-cue-img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.live-cue-img.active {
+  opacity: 1;
 }
 
 .live-scan-beam {
