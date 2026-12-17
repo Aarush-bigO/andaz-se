@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -32,6 +32,7 @@ import {
 import type { HealthStatus, PanCheckResult, RecipeProject } from "@/lib/types";
 import { FrameWithBoxes } from "./FrameWithBoxes";
 import { PantryBasketPanel } from "./PantryBasketPanel";
+import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
 
 type ActiveTab = "recipe" | "cues" | "pan-check" | "pantry";
@@ -87,6 +88,20 @@ export function AndaazWorkspace() {
   // Frame lightbox dialog
   const frameDialogRef = useRef<HTMLDialogElement>(null);
   const [zoomedFrame, setZoomedFrame] = useState<{ url: string; caption: string } | null>(null);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const pushToast = useCallback(
+    (title: string, message: string, variant: ToastVariant = "info") => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, title, message, variant }]);
+    },
+    [],
+  );
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const uploadHeadingId = useId();
   const frameHeadingId = useId();
@@ -226,13 +241,16 @@ export function AndaazWorkspace() {
       if (created.steps.length > 0) {
         setPanStepNumber(created.steps[0].step_number);
       }
-      setStatusMessage(
-        `Processed "${created.title}" (${created.vague_cues.length} intuitive cues caught, mode: ${created.execution_mode}).`,
-      );
+      const msg = `Processed "${created.title}" (${created.vague_cues.length} intuitive cues caught, mode: ${created.execution_mode}).`;
+      setStatusMessage(msg);
       stopCameraStream();
+      setModalOpen(false);
       uploadDialogRef.current?.close();
+      pushToast("Visual Recipe Ready", msg, "success");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Upload processing failed.");
+      const errMsg = err instanceof Error ? err.message : "Upload processing failed.";
+      setErrorMessage(errMsg);
+      pushToast("Upload Failed", errMsg, "error");
     } finally {
       clearInterval(timer);
       setPipelineStageIdx(-1);
@@ -252,9 +270,13 @@ export function AndaazWorkspace() {
       const updated = await submitCueClarification(activeProject.id, cueId, answer);
       setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
       setClarifyDrafts((prev) => ({ ...prev, [cueId]: "" }));
-      setStatusMessage(`Merged ${activeProject.cook_name}'s clarification into ${cueId}.`);
+      const msg = `Merged ${activeProject.cook_name}'s clarification into ${cueId}.`;
+      setStatusMessage(msg);
+      pushToast("Clarification Saved", msg, "success");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Failed to save clarification.");
+      const errMsg = err instanceof Error ? err.message : "Failed to save clarification.";
+      setErrorMessage(errMsg);
+      pushToast("Save Failed", errMsg, "error");
     } finally {
       setSavingCueId("");
     }
@@ -272,9 +294,13 @@ export function AndaazWorkspace() {
         clarifyDrafts[cueId] || "",
       );
       setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-      setStatusMessage(`Saved voice note from ${activeProject.cook_name} onto ${cueId}.`);
+      const msg = `Saved voice note from ${activeProject.cook_name} onto ${cueId}.`;
+      setStatusMessage(msg);
+      pushToast("Voice Note Saved", msg, "success");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Voice note upload failed.");
+      const errMsg = err instanceof Error ? err.message : "Voice note upload failed.";
+      setErrorMessage(errMsg);
+      pushToast("Voice Upload Failed", errMsg, "error");
     } finally {
       setSavingCueId("");
     }
@@ -284,6 +310,7 @@ export function AndaazWorkspace() {
     e.preventDefault();
     if (!activeProject || !panFile) {
       setErrorMessage("Choose a photo of your current pan to compare.");
+      pushToast("Missing Photo", "Choose a photo of your current pan first.", "warning");
       return;
     }
     setCheckingPan(true);
@@ -291,9 +318,13 @@ export function AndaazWorkspace() {
     try {
       const result = await submitPanCheck(activeProject.id, panStepNumber, panFile);
       setPanResult(result);
-      setStatusMessage(`Pan check completed for Step ${result.step_number}.`);
+      const msg = `Pan check completed for Step ${result.step_number} (${result.status}).`;
+      setStatusMessage(msg);
+      pushToast("Pan Check Complete", msg, result.status === "warning" ? "warning" : "success");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Pan check failed.");
+      const errMsg = err instanceof Error ? err.message : "Pan check failed.";
+      setErrorMessage(errMsg);
+      pushToast("Pan Check Error", errMsg, "error");
     } finally {
       setCheckingPan(false);
     }
@@ -307,8 +338,11 @@ export function AndaazWorkspace() {
       setSelectedId(demo.id);
       setPanResult(null);
       setStatusMessage("Reset Dadi's Winter Gajar Ka Halwa showcase.");
+      pushToast("Demo Reset", "Restored Dadi's Winter Gajar Ka Halwa showcase.", "info");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Could not reset demo.");
+      const errMsg = err instanceof Error ? err.message : "Could not reset demo.";
+      setErrorMessage(errMsg);
+      pushToast("Reset Failed", errMsg, "error");
     }
   }
 
@@ -317,10 +351,12 @@ export function AndaazWorkspace() {
     const url = `${window.location.origin}/ask/${activeProject.ask_token}`;
     void navigator.clipboard?.writeText(url);
     setStatusMessage(`Copied cook voice-question link: ${url}`);
+    pushToast("Link Copied", `Share with ${activeProject.cook_name}: ${url}`, "success");
   }
 
   function openFrameZoom(url: string, caption: string) {
     setZoomedFrame({ url, caption });
+    setModalOpen(true);
     frameDialogRef.current?.showModal();
   }
 
@@ -356,7 +392,10 @@ export function AndaazWorkspace() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => uploadDialogRef.current?.showModal()}
+            onClick={() => {
+              setModalOpen(true);
+              uploadDialogRef.current?.showModal();
+            }}
           >
             Save a recipe <ArrowUpRight size={16} aria-hidden="true" />
           </button>
@@ -385,7 +424,10 @@ export function AndaazWorkspace() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => uploadDialogRef.current?.showModal()}
+              onClick={() => {
+                setModalOpen(true);
+                uploadDialogRef.current?.showModal();
+              }}
             >
               Record a family recipe <ArrowUpRight size={16} aria-hidden="true" />
             </button>
@@ -1034,7 +1076,10 @@ export function AndaazWorkspace() {
         className="app-dialog"
         aria-labelledby={uploadHeadingId}
         {...({ closedby: "any" } as Record<string, string>)}
-        onClose={() => stopCameraStream()}
+        onClose={() => {
+          setModalOpen(false);
+          stopCameraStream();
+        }}
       >
         <div className="dialog-inner">
           <div className="dialog-header">
@@ -1208,6 +1253,7 @@ export function AndaazWorkspace() {
         className="app-dialog"
         aria-labelledby={frameHeadingId}
         {...({ closedby: "any" } as Record<string, string>)}
+        onClose={() => setModalOpen(false)}
       >
         <div className="dialog-inner">
           <div className="dialog-header">
@@ -1231,6 +1277,8 @@ export function AndaazWorkspace() {
           )}
         </div>
       </dialog>
+
+      <ToastRegion toasts={toasts} onDismiss={dismissToast} suppressed={modalOpen} />
     </div>
   );
 }
