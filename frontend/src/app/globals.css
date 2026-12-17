@@ -1716,9 +1716,16 @@ dialog.app-dialog::backdrop {
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.discovery-pill:hover {
+.discovery-pill:hover,
+.discovery-pill.active {
   border-color: var(--accent);
   color: var(--text-primary);
+  background: rgb(232 148 109 / 0.14);
+}
+
+.winter-tile.selected .winter-tile-media {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .discovery-more {

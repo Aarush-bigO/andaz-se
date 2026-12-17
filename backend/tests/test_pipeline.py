@@ -170,3 +170,42 @@ def test_upload_real_mp4_extracts_frames_and_cues(tmp_path: Path) -> None:
             shutil.rmtree(FRAMES_DIR / created_id, ignore_errors=True)
             for p in UPLOADS_DIR.glob(f"{created_id}*"):
                 p.unlink(missing_ok=True)
+
+
+def test_all_12_regional_recipes_seed_with_real_frames() -> None:
+    with TestClient(app) as client:
+        res = client.get("/api/projects")
+        assert res.status_code == 200
+        projects = res.json()
+        ids = {p["id"] for p in projects}
+        expected = {
+            "demo-gajar-halwa",
+            "demo-sarson-saag",
+            "demo-adrak-chai",
+            "demo-gond-ladoo",
+            "demo-moong-halwa",
+            "demo-til-chikki",
+            "demo-undhiyu",
+            "demo-nolen-payesh",
+            "demo-pindi-chole",
+            "demo-pesarattu",
+            "demo-ragi-mudde",
+            "demo-filter-kaapi",
+        }
+        assert expected.issubset(ids)
+
+        for proj in projects:
+            if proj["id"] in expected:
+                assert len(proj["steps"]) >= 2
+                for step in proj["steps"]:
+                    url = step["visual_checkpoint"]["reference_frame_url"]
+                    assert url.startswith("/media/frames/")
+                    local_path = FRAMES_DIR / url.removeprefix("/media/frames/")
+                    assert local_path.exists() and local_path.stat().st_size > 1000
+
+        saag_pantry = client.post(
+            "/api/projects/demo-sarson-saag/pantry-optimize",
+            json={"owned_ingredients": [], "servings_multiplier": 1.0},
+        )
+        assert saag_pantry.status_code == 200
+        assert len(saag_pantry.json()["items"]) >= 3

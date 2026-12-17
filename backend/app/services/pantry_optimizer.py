@@ -103,6 +103,160 @@ SAMPLE_CATALOG: list[tuple[str, str, float, str, dict[str, tuple[str, float, int
             "instamart": ("Taj Mahal Tea 250 g", 140.0, 250),
         },
     ),
+    (
+        r"sarson|mustard|bathua|palak",
+        "Fresh Sarson & Winter Greens Bundle",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Fresh Sarson Mustard Greens 500 g", 42.0, 500),
+            "zepto": ("Winter Saag Greens Combo 500 g", 46.0, 500),
+            "instamart": ("Organic Mustard Greens 500 g", 39.0, 500),
+        },
+    ),
+    (
+        r"makki|cornmeal",
+        "Yellow Makki Ka Atta",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Organic Makki Atta 500 g", 55.0, 500),
+            "zepto": ("Punjab Makki Flour 500 g", 52.0, 500),
+            "instamart": ("Fresh Makki Ka Atta 500 g", 58.0, 500),
+        },
+    ),
+    (
+        r"makkhan|butter",
+        "Fresh White Makkhan / Unsalted Butter",
+        200.0,
+        "g",
+        {
+            "blinkit": ("Amul Unsalted White Butter 200 g", 112.0, 200),
+            "zepto": ("Desi White Makkhan 200 g", 118.0, 200),
+            "instamart": ("Fresh Unsalted Butter 200 g", 110.0, 200),
+        },
+    ),
+    (
+        r"gond|gum",
+        "Edible Gum Crystals (Gond)",
+        100.0,
+        "g",
+        {
+            "blinkit": ("Pure Babool Edible Gond 100 g", 95.0, 100),
+            "zepto": ("Desi Gond Crystals 100 g", 99.0, 100),
+            "instamart": ("Edible Gond 100 g", 92.0, 100),
+        },
+    ),
+    (
+        r"wheat|atta",
+        "Chakki Fresh Whole Wheat Atta",
+        1000.0,
+        "g",
+        {
+            "blinkit": ("Aashirvaad Chakki Atta 1 kg", 62.0, 1000),
+            "zepto": ("Fortune Chakki Atta 1 kg", 59.0, 1000),
+            "instamart": ("Organic Whole Wheat Atta 1 kg", 66.0, 1000),
+        },
+    ),
+    (
+        r"moong",
+        "Yellow / Whole Green Moong Dal",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Tata Sampann Moong Dal 500 g", 96.0, 500),
+            "zepto": ("Organic Moong Dal 500 g", 92.0, 500),
+            "instamart": ("Unpolished Moong Dal 500 g", 98.0, 500),
+        },
+    ),
+    (
+        r"saffron|kesar",
+        "Kashmiri Mongra Saffron (Kesar)",
+        1.0,
+        "g",
+        {
+            "blinkit": ("Kashmiri Kesar Pack 1 g", 245.0, 1),
+            "zepto": ("Pure Mongra Saffron 1 g", 259.0, 1),
+            "instamart": ("Kashmiri Saffron 1 g", 239.0, 1),
+        },
+    ),
+    (
+        r"sesame|til",
+        "Unpolished White Sesame Seeds (Til)",
+        200.0,
+        "g",
+        {
+            "blinkit": ("White Til Sesame 200 g", 74.0, 200),
+            "zepto": ("Natural Sesame Seeds 200 g", 71.0, 200),
+            "instamart": ("Roasted White Til 200 g", 78.0, 200),
+        },
+    ),
+    (
+        r"papdi|yam|ratalu|brinjal|muthiya",
+        "Surti Papdi, Ratalu & Winter Veggies",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Surti Papdi & Purple Yam 500 g", 88.0, 500),
+            "zepto": ("Winter Undhiyu Veggie Pack 500 g", 94.0, 500),
+            "instamart": ("Fresh Surti Papdi 500 g", 85.0, 500),
+        },
+    ),
+    (
+        r"gobindobhog|rice",
+        "Aromatic Gobindobhog / Short Rice",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Bengal Gobindobhog Rice 500 g", 89.0, 500),
+            "zepto": ("Aromatic Short Grain Rice 500 g", 84.0, 500),
+            "instamart": ("Gobindobhog Rice 500 g", 92.0, 500),
+        },
+    ),
+    (
+        r"nolen|gur",
+        "Liquid Date-Palm Nolen Gur",
+        400.0,
+        "g",
+        {
+            "blinkit": ("Joynagar Nolen Gur 400 g", 175.0, 400),
+            "zepto": ("Winter Date Palm Jaggery 400 g", 168.0, 400),
+            "instamart": ("Nolen Gur Jar 400 g", 182.0, 400),
+        },
+    ),
+    (
+        r"chana|chickpea|amchur|anardana",
+        "Kabuli Chana & Amritsari Spices",
+        500.0,
+        "g",
+        {
+            "blinkit": ("Kabuli Chana 500 g", 104.0, 500),
+            "zepto": ("Organic White Chickpeas 500 g", 99.0, 500),
+            "instamart": ("Pindi Chole Chana Pack 500 g", 106.0, 500),
+        },
+    ),
+    (
+        r"ragi",
+        "Sprouted Finger Millet (Ragi) Flour",
+        500.0,
+        "g",
+        {
+            "blinkit": ("24 Mantra Ragi Flour 500 g", 64.0, 500),
+            "zepto": ("Pure Finger Millet Flour 500 g", 60.0, 500),
+            "instamart": ("Organic Ragi Atta 500 g", 62.0, 500),
+        },
+    ),
+    (
+        r"coffee|chicory|kaapi",
+        "South Indian Filter Coffee (80:20)",
+        200.0,
+        "g",
+        {
+            "blinkit": ("Cothas 80:20 Filter Coffee 200 g", 128.0, 200),
+            "zepto": ("Malgudi Filter Coffee 200 g", 132.0, 200),
+            "instamart": ("Narasu's Filter Coffee 200 g", 124.0, 200),
+        },
+    ),
 ]
 
 PLATFORM_RULES: dict[str, dict] = {

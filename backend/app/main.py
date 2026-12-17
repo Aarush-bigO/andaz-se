@@ -29,6 +29,7 @@ from app.services.demo_seed import (
     list_projects,
     load_project,
     save_project,
+    seed_all_regional_demos,
 )
 from app.services.media_processor import (
     extract_audio_wav,
@@ -47,8 +48,8 @@ from app.services.pantry_optimizer import optimize_pantry_basket
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if load_project("demo-gajar-halwa") is None:
-        create_dadi_halwa_demo()
+    if load_project("demo-filter-kaapi") is None or load_project("demo-gajar-halwa") is None:
+        seed_all_regional_demos()
     yield
 
 
@@ -87,13 +88,14 @@ def health() -> HealthStatus:
 @app.get("/api/projects", response_model=list[RecipeProject])
 def get_projects() -> list[RecipeProject]:
     projects = list_projects()
-    if not projects:
-        projects = [create_dadi_halwa_demo()]
+    if len(projects) < 12:
+        projects = seed_all_regional_demos()
     return projects
 
 
 @app.post("/api/projects/demo", response_model=RecipeProject)
 def reset_demo() -> RecipeProject:
+    seed_all_regional_demos()
     return create_dadi_halwa_demo()
 
 

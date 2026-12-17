@@ -39,26 +39,11 @@ import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
-import { WinterCarousel, type WinterPreset } from "./WinterCarousel";
+import { WinterCarousel, WINTER_PRESETS, type WinterPreset } from "./WinterCarousel";
 
 type ActiveTab = "recipe" | "cues" | "pan-check" | "pantry";
 type CaptureMode = "upload" | "camera";
 type StepFilter = "all" | "with-cue" | "needs-clarify" | "high-gap";
-
-const DISCOVERY_CITIES_AND_DISHES = [
-  "Gajar Ka Halwa · Delhi",
-  "Sarson Ka Saag · Amritsar",
-  "Adrak Masala Chai · Mumbai",
-  "Gond Ke Ladoo · Jaipur",
-  "Moong Dal Halwa · Lucknow",
-  "Til-Gud Chikki · Pune",
-  "Undhiyu · Ahmedabad",
-  "Nolen Gur Payesh · Kolkata",
-  "Pindi Chole · Chandigarh",
-  "Pesarattu Ginger · Hyderabad",
-  "Ragi Mudde · Bengaluru",
-  "Filter Kaapi · Chennai",
-];
 
 const PIPELINE_STAGES = [
   "1. Upload to S3",
@@ -385,24 +370,22 @@ export function AndaazWorkspace() {
     frameDialogRef.current?.showModal();
   }
 
-  function handleSelectPreset(preset: WinterPreset) {
-    if (preset.id === "halwa") {
-      const demo = projects.find((p) => p.id === "demo-gajar-halwa");
-      if (demo) {
-        setSelectedId(demo.id);
-        setActiveTab("recipe");
-        document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
-        pushToast("Loaded Showcase", "Showing Dadi's Winter Gajar Ka Halwa.", "info");
-        return;
-      }
+  function switchToProject(projectId: string, label?: string) {
+    const found = projects.find((p) => p.id === projectId);
+    if (!found) {
+      pushToast("Not Loaded Yet", "Refreshing archives from backend...", "info");
+      void loadInitial();
+      return;
     }
-    setUploadTitle(preset.title);
-    setUploadDish(preset.dish);
-    setUploadCook(preset.cook);
-    setUploadTranscript(preset.script);
-    setModalOpen(true);
-    uploadDialogRef.current?.showModal();
-    pushToast("Preset Loaded", `Ready to upload or record "${preset.dish}".`, "info");
+    setSelectedId(found.id);
+    setPanResult(null);
+    if (found.steps.length > 0) setPanStepNumber(found.steps[0].step_number);
+    document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+    pushToast("Loaded Archive", label || found.title, "success");
+  }
+
+  function handleSelectPreset(preset: WinterPreset) {
+    switchToProject(preset.projectId, `${preset.title} (${preset.tag})`);
   }
 
   const isLiveAws = Boolean(health?.active_llm_provider || health?.has_aws_s3);
@@ -627,7 +610,10 @@ export function AndaazWorkspace() {
       </section>
 
       {/* Swiggy-Style Horizontal Carousel */}
-      <WinterCarousel onSelectPreset={handleSelectPreset} />
+      <WinterCarousel
+        activeProjectId={activeProject?.id}
+        onSelectPreset={handleSelectPreset}
+      />
 
       <div className="section-divider" />
 
@@ -1495,28 +1481,24 @@ export function AndaazWorkspace() {
         </section>
       )}
 
-      {/* Swiggy-Style 4-Column Discovery Grid */}
-      <section className="swiggy-section" aria-label="Regional winter recipes to preserve">
-        <h2 className="section-heading-lg" style={{ marginBlockEnd: "1rem" }}>
-          Winter dishes &amp; cues to preserve across India
+      {/* Swiggy-Style 4-Column Discovery Grid (Clicks directly into each pre-built archive!) */}
+      <section className="swiggy-section" aria-label="Regional winter recipes to explore">
+        <h2 className="section-heading-lg" style={{ marginBlockEnd: "0.25rem" }}>
+          Explore all 12 regional winter recipes across India
         </h2>
+        <p className="hint" style={{ margin: "0 0 0.75rem" }}>
+          Click any dish to load its full visual checkpoints, Hinglish cues, cook voice link, and Pantry basket.
+        </p>
         <div className="discovery-grid">
-          {(showAllDiscovery
-            ? DISCOVERY_CITIES_AND_DISHES
-            : DISCOVERY_CITIES_AND_DISHES.slice(0, 7)
-          ).map((item) => (
+          {(showAllDiscovery ? WINTER_PRESETS : WINTER_PRESETS.slice(0, 7)).map((preset) => (
             <button
-              key={item}
+              key={preset.id}
               type="button"
-              className="discovery-pill"
-              onClick={() => {
-                setUploadDish(item.split("·")[0].trim());
-                setUploadTitle(`${item.split("·")[0].trim()} Family Recipe`);
-                setModalOpen(true);
-                uploadDialogRef.current?.showModal();
-              }}
+              aria-pressed={activeProject?.id === preset.projectId}
+              className={`discovery-pill ${activeProject?.id === preset.projectId ? "active" : ""}`}
+              onClick={() => handleSelectPreset(preset)}
             >
-              {item}
+              {preset.dish}
             </button>
           ))}
           <button
@@ -1533,6 +1515,87 @@ export function AndaazWorkspace() {
               }}
             />
           </button>
+        </div>
+      </section>
+
+      {/* Dedicated Custom / Additional Family Dish Upload Section */}
+      <section id="add-custom-recipe" className="swiggy-section" aria-label="Add additional family recipes">
+        <div className="bento-row">
+          <div className="card" style={{ borderColor: "var(--border-strong)" }}>
+            <span className="eyebrow">CUSTOM COMMUNITY &amp; FAMILY UPLOADS</span>
+            <h2 className="section-heading-lg">Add an additional dish from your kitchen</h2>
+            <p style={{ margin: 0, color: "var(--text-secondary)" }}>
+              Have another family recipe not in the 12 winter classics above? Upload any phone
+              clip or record live with your webcam — ffmpeg extracts burst frames and Strands
+              Agents builds its visual checkpoints &amp; cook voice link automatically.
+            </p>
+            <div className="hero-cta-row" style={{ marginBlockStart: "0.5rem" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setUploadTitle("Family Special Recipe");
+                  setUploadDish("Home-Style Winter Dish");
+                  setUploadCook("Maa");
+                  setModalOpen(true);
+                  uploadDialogRef.current?.showModal();
+                }}
+              >
+                <Upload size={16} aria-hidden="true" />
+                + Add Custom Family Video
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setCaptureMode("camera");
+                  setModalOpen(true);
+                  uploadDialogRef.current?.showModal();
+                  void startCameraPreview();
+                }}
+              >
+                <Video size={16} aria-hidden="true" />
+                Record Live Webcam
+              </button>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="step-header">
+              <span className="step-badge">Your Additional Uploads</span>
+              <span className="timestamp-badge">
+                {projects.filter((p) => !p.id.startsWith("demo-")).length} custom
+              </span>
+            </div>
+            {(() => {
+              const customProjects = projects.filter((p) => !p.id.startsWith("demo-"));
+              if (customProjects.length === 0) {
+                return (
+                  <p style={{ margin: 0, color: "var(--text-muted)" }}>
+                    No custom family videos uploaded yet. Any video you upload or record here
+                    appears in this section with its own `/ask` voice link, `/r` family page,
+                    and Pantry basket.
+                  </p>
+                );
+              }
+              return (
+                <div style={{ display: "grid", gap: "0.55rem" }}>
+                  {customProjects.map((cp) => (
+                    <button
+                      key={cp.id}
+                      type="button"
+                      className="discovery-pill"
+                      style={{ justifyContent: "space-between" }}
+                      onClick={() => switchToProject(cp.id, `Opened custom upload: ${cp.title}`)}
+                    >
+                      <span>{cp.title}</span>
+                      <span className="hint">{cp.steps.length} steps ↗</span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
         </div>
       </section>
 
