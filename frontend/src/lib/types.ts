@@ -1,0 +1,83 @@
+export interface TranscriptSegment {
+  id: string;
+  start_sec: number;
+  end_sec: number;
+  speaker: string;
+  text: string;
+  language: string;
+}
+
+export interface VagueCue {
+  id: string;
+  phrase: string;
+  category: "quantity" | "visual_doneness" | "timing" | "technique";
+  timestamp_sec: number;
+  segment_id: string;
+  ambiguity_score: number;
+  burst_frame_urls: string[];
+  resolved_meaning: string;
+  gesture_note: string;
+  clarification_prompt: string;
+  clarified_by_cook: string;
+}
+
+export interface VisualCheckpoint {
+  label: string;
+  expected_color: string;
+  expected_texture: string;
+  aroma_sound_cue: string;
+  reference_frame_url: string;
+  failure_sign: string;
+}
+
+export interface RecipeStep {
+  step_number: number;
+  title: string;
+  start_sec: number;
+  end_sec: number;
+  spoken_instruction: string;
+  structured_instruction: string;
+  ingredients_used: string[];
+  estimated_measure: string;
+  original_phrase: string;
+  visual_checkpoint: VisualCheckpoint;
+  cue_ids: string[];
+}
+
+export interface RecipeProject {
+  id: string;
+  title: string;
+  cook_name: string;
+  dish_name: string;
+  created_at: string;
+  execution_mode: "aws-strands" | "hybrid-strands" | "demo-local";
+  aws_services_used: string[];
+  llm_provider_used: string;
+  video_url?: string | null;
+  s3_video_uri?: string | null;
+  duration_sec: number;
+  transcript_segments: TranscriptSegment[];
+  vague_cues: VagueCue[];
+  steps: RecipeStep[];
+  summary_notes: string[];
+}
+
+export interface PanCheckResult {
+  step_number: number;
+  status: "ready" | "keep_cooking" | "warning" | "demo";
+  confidence: number;
+  diagnosis: string;
+  next_action: string;
+  reference_frame_url: string;
+  uploaded_photo_url: string;
+  provider_used: string;
+}
+
+export interface HealthStatus {
+  status: string;
+  active_llm_provider: string | null;
+  has_aws_s3: boolean;
+  has_aws_transcribe: boolean;
+  has_aws_bedrock: boolean;
+  ffmpeg_available: boolean;
+}

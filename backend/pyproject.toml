@@ -1,0 +1,22 @@
+[project]
+name = "andaz-se-backend"
+version = "0.1.0"
+description = "Andaaz Se backend powered by AWS Strands Agents, S3, and AWS Transcribe"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "boto3>=1.35.0",
+    "strands-agents>=0.1.0",
+    "strands-agents[anthropic]>=0.1.0",
+    "strands-agents[openai]>=0.1.0",
+    "imageio-ffmpeg>=0.5.1",
+    "pillow>=11.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

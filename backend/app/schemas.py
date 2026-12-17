@@ -1,0 +1,101 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+from pydantic import BaseModel, Field
+
+
+class TranscriptWord(BaseModel):
+    word: str
+    start_sec: float
+    end_sec: float
+    confidence: float = 0.95
+
+
+class TranscriptSegment(BaseModel):
+    id: str
+    start_sec: float
+    end_sec: float
+    speaker: str = "Dadi"
+    text: str
+    language: str = "hi-IN"
+
+
+class VagueCue(BaseModel):
+    id: str
+    phrase: str
+    category: Literal["quantity", "visual_doneness", "timing", "technique"]
+    timestamp_sec: float
+    segment_id: str
+    ambiguity_score: float = Field(ge=0.0, le=1.0)
+    burst_frame_urls: list[str] = Field(default_factory=list)
+    resolved_meaning: str = ""
+    gesture_note: str = ""
+    clarification_prompt: str = ""
+    clarified_by_cook: str = ""
+
+
+class VisualCheckpoint(BaseModel):
+    label: str
+    expected_color: str
+    expected_texture: str
+    aroma_sound_cue: str
+    reference_frame_url: str
+    failure_sign: str
+
+
+class RecipeStep(BaseModel):
+    step_number: int
+    title: str
+    start_sec: float
+    end_sec: float
+    spoken_instruction: str
+    structured_instruction: str
+    ingredients_used: list[str] = Field(default_factory=list)
+    estimated_measure: str = ""
+    original_phrase: str = ""
+    visual_checkpoint: VisualCheckpoint
+    cue_ids: list[str] = Field(default_factory=list)
+
+
+class ClarificationRequest(BaseModel):
+    cue_id: str
+    answer_text: str
+
+
+class PanCheckResult(BaseModel):
+    step_number: int
+    status: Literal["ready", "keep_cooking", "warning", "demo"]
+    confidence: float = Field(ge=0.0, le=1.0)
+    diagnosis: str
+    next_action: str
+    reference_frame_url: str
+    uploaded_photo_url: str
+    provider_used: str
+
+
+class RecipeProject(BaseModel):
+    id: str
+    title: str
+    cook_name: str = "Dadi"
+    dish_name: str
+    created_at: datetime
+    execution_mode: Literal["aws-strands", "hybrid-strands", "demo-local"]
+    aws_services_used: list[str] = Field(default_factory=list)
+    llm_provider_used: str = "demo-local"
+    video_url: str | None = None
+    s3_video_uri: str | None = None
+    duration_sec: float
+    transcript_segments: list[TranscriptSegment] = Field(default_factory=list)
+    vague_cues: list[VagueCue] = Field(default_factory=list)
+    steps: list[RecipeStep] = Field(default_factory=list)
+    summary_notes: list[str] = Field(default_factory=list)
+
+
+class HealthStatus(BaseModel):
+    status: str
+    active_llm_provider: str | None
+    has_aws_s3: bool
+    has_aws_transcribe: bool
+    has_aws_bedrock: bool
+    ffmpeg_available: bool
