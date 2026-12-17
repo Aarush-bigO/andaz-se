@@ -31,6 +31,8 @@ import {
 } from "@/lib/api";
 import type { HealthStatus, PanCheckResult, RecipeProject } from "@/lib/types";
 import { FrameWithBoxes } from "./FrameWithBoxes";
+import { InteractiveCueTimeline } from "./InteractiveCueTimeline";
+import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
@@ -442,27 +444,12 @@ export function AndaazWorkspace() {
 
         <div className="hero-visual-wrap">
           <div className="arch-showcase">
-            <div className="arch-kadai-art">
-              <div
-                style={{
-                  inlineSize: "48%",
-                  aspectRatio: "1",
-                  borderRadius: "999px",
-                  border: "2px dashed rgba(247, 239, 229, 0.55)",
-                  display: "grid",
-                  placeItems: "center",
-                  color: "#fff7ec",
-                  fontFamily: "var(--font-display), Georgia, serif",
-                  fontSize: "0.95rem",
-                  textAlign: "center",
-                  padding: "0.75rem",
-                }}
-              >
-                Gajar Ka Halwa
-                <br />
-                Visual Cue
-              </div>
-            </div>
+            <img
+              src="/hero-kitchen.jpg"
+              alt="Dadi and grandchild cooking gajar ka halwa together in a sunlit winter kitchen"
+              className="arch-hero-photo"
+            />
+            <div className="arch-photo-vignette" aria-hidden="true" />
             <span className="arch-photo-caption">The way she showed you.</span>
           </div>
 
@@ -646,6 +633,11 @@ export function AndaazWorkspace() {
                 ))}
               </nav>
             )}
+
+            <InteractiveCueTimeline
+              project={activeProject}
+              onJumpToStep={(n) => setPanStepNumber(n)}
+            />
 
             <div>
               <div className="tablist" role="tablist" aria-label="Recipe inspection views">
@@ -975,35 +967,48 @@ export function AndaazWorkspace() {
                         const stepObj = activeProject.steps.find(
                           (s) => s.step_number === panStepNumber,
                         );
+                        const firstStep = activeProject.steps[0];
                         if (!stepObj) return null;
                         return (
                           <>
-                            <div className="pan-compare-pair">
-                              <div>
-                                <div className="hint" style={{ marginBlockEnd: "0.35rem" }}>
-                                  {activeProject.cook_name}&apos;s Reference (Step{" "}
-                                  {stepObj.step_number})
+                            {panResult?.uploaded_photo_url &&
+                            stepObj.visual_checkpoint.reference_frame_url ? (
+                              <PanCompareSlider
+                                leftImageUrl={stepObj.visual_checkpoint.reference_frame_url}
+                                leftLabel={`${activeProject.cook_name}'s Reference`}
+                                rightImageUrl={panResult.uploaded_photo_url}
+                                rightLabel="Your Current Pan"
+                              />
+                            ) : firstStep?.visual_checkpoint.reference_frame_url &&
+                              stepObj.visual_checkpoint.reference_frame_url &&
+                              firstStep.step_number !== stepObj.step_number ? (
+                              <PanCompareSlider
+                                leftImageUrl={firstStep.visual_checkpoint.reference_frame_url}
+                                leftLabel={`Step ${firstStep.step_number} (Start)`}
+                                rightImageUrl={stepObj.visual_checkpoint.reference_frame_url}
+                                rightLabel={`Step ${stepObj.step_number} (Target)`}
+                              />
+                            ) : (
+                              <div className="pan-compare-pair">
+                                <div>
+                                  <div className="hint" style={{ marginBlockEnd: "0.35rem" }}>
+                                    {activeProject.cook_name}&apos;s Reference (Step{" "}
+                                    {stepObj.step_number})
+                                  </div>
+                                  <FrameWithBoxes
+                                    src={stepObj.visual_checkpoint.reference_frame_url}
+                                    alt={stepObj.visual_checkpoint.label}
+                                    boxes={stepObj.visual_checkpoint.boxes}
+                                  />
                                 </div>
-                                <FrameWithBoxes
-                                  src={stepObj.visual_checkpoint.reference_frame_url}
-                                  alt={stepObj.visual_checkpoint.label}
-                                  boxes={stepObj.visual_checkpoint.boxes}
-                                />
-                              </div>
-                              <div>
-                                <div className="hint" style={{ marginBlockEnd: "0.35rem" }}>
-                                  Your Current Pan
-                                </div>
-                                <div
-                                  className="frame-box"
-                                  style={{ display: "grid", placeItems: "center" }}
-                                >
-                                  {panResult?.uploaded_photo_url ? (
-                                    <img
-                                      src={panResult.uploaded_photo_url}
-                                      alt="Uploaded pan state"
-                                    />
-                                  ) : (
+                                <div>
+                                  <div className="hint" style={{ marginBlockEnd: "0.35rem" }}>
+                                    Your Current Pan
+                                  </div>
+                                  <div
+                                    className="frame-box"
+                                    style={{ display: "grid", placeItems: "center" }}
+                                  >
                                     <span
                                       style={{
                                         color: "var(--text-muted)",
@@ -1014,10 +1019,10 @@ export function AndaazWorkspace() {
                                     >
                                       Upload a photo on the left to compare side-by-side
                                     </span>
-                                  )}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
+                            )}
 
                             {panResult ? (
                               <div

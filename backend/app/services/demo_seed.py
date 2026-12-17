@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import shutil
 from datetime import datetime, timezone
+from pathlib import Path
 
 from app.config import DATA_DIR, FRAMES_DIR
 from app.schemas import (
@@ -12,6 +14,8 @@ from app.schemas import (
     VisualCheckpoint,
 )
 from app.services.media_processor import render_annotated_cue_card
+
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
 
 
 def save_project(project: RecipeProject) -> None:
@@ -83,13 +87,18 @@ def create_dadi_halwa_demo() -> RecipeProject:
     ]
 
     for filename, title, subtitle, badge, palette in cards:
-        render_annotated_cue_card(
-            output_path=frame_dir / filename,
-            title=title,
-            subtitle=subtitle,
-            badge=badge,
-            palette=palette,
-        )
+        asset_src = ASSETS_DIR / filename
+        target_frame = frame_dir / filename
+        if asset_src.exists():
+            shutil.copyfile(asset_src, target_frame)
+        else:
+            render_annotated_cue_card(
+                output_path=target_frame,
+                title=title,
+                subtitle=subtitle,
+                badge=badge,
+                palette=palette,
+            )
 
     segments = [
         TranscriptSegment(
@@ -219,7 +228,7 @@ def create_dadi_halwa_demo() -> RecipeProject:
             end_sec=46.0,
             spoken_instruction=segments[1].text,
             structured_instruction="Sauté steadily until raw carrot moisture evaporates and the colour deepens from matte orange to glossy ruby-orange.",
-            ingredients_used=["Sautéed carrots"],
+            ingredients_used=["Winter red carrots (grated)"],
             estimated_measure="jab tak rang chamakdar na ho jaye",
             original_phrase="rang chamakdar na ho jaye",
             cue_ids=["cue-2"],

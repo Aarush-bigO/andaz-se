@@ -153,6 +153,65 @@ export function PantryBasketPanel({ project }: PantryBasketPanelProps) {
                 </p>
               </div>
 
+              <div className="cost-chart" aria-label="Visual platform cost comparison">
+                {(() => {
+                  const maxTotal = Math.max(
+                    ...result.platform_totals.map((p) => p.total_inr),
+                    result.split_total_inr,
+                    1,
+                  );
+                  return (
+                    <>
+                      {result.platform_totals.map((plat, idx) => {
+                        const itemsPct = (plat.items_subtotal_inr / maxTotal) * 100;
+                        const feePct =
+                          ((plat.delivery_fee_inr + plat.handling_fee_inr) / maxTotal) * 100;
+                        return (
+                          <div key={`bar-${plat.platform_id}`} className="cost-bar-row">
+                            <div className="cost-bar-label">
+                              <span>{plat.platform_name}</span>
+                              <strong>₹{plat.total_inr.toFixed(0)}</strong>
+                            </div>
+                            <div className="cost-bar-track">
+                              <div
+                                className={`cost-bar-items ${idx === 0 ? "best" : ""}`}
+                                style={{ inlineSize: `${itemsPct}%` }}
+                                title={`Items ₹${plat.items_subtotal_inr.toFixed(0)}`}
+                              />
+                              {feePct > 0 && (
+                                <div
+                                  className="cost-bar-fees"
+                                  style={{ inlineSize: `${feePct}%` }}
+                                  title={`Delivery + Handling ₹${(plat.delivery_fee_inr + plat.handling_fee_inr).toFixed(0)}`}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {result.split_recommended && (
+                        <div className="cost-bar-row">
+                          <div className="cost-bar-label">
+                            <span style={{ color: "var(--sage)" }}>Optimal Split</span>
+                            <strong style={{ color: "var(--sage)" }}>
+                              ₹{result.split_total_inr.toFixed(0)}
+                            </strong>
+                          </div>
+                          <div className="cost-bar-track">
+                            <div
+                              className="cost-bar-items split"
+                              style={{
+                                inlineSize: `${(result.split_total_inr / maxTotal) * 100}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+
               <div className="steps-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
                 {result.platform_totals.map((plat, idx) => (
                   <div
