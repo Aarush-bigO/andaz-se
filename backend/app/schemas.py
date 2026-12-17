@@ -136,3 +136,55 @@ class HealthStatus(BaseModel):
     has_aws_transcribe: bool
     has_aws_bedrock: bool
     ffmpeg_available: bool
+
+
+class PantryOptimizeRequest(BaseModel):
+    owned_ingredients: list[str] = Field(default_factory=list)
+    servings_multiplier: float = Field(default=1.0, ge=0.5, le=5.0)
+
+
+class PlatformItemOption(BaseModel):
+    platform_id: str
+    platform_name: str
+    product_title: str
+    pack_amount: int
+    pack_unit: str
+    pack_price_inr: float
+    packs_needed: int
+    line_total_inr: float
+    unit_price_label: str
+    search_url: str
+
+
+class IngredientBasketItem(BaseModel):
+    ingredient: str
+    normalized_name: str
+    needed_label: str
+    options: list[PlatformItemOption] = Field(default_factory=list)
+    cheapest_platform: str = ""
+
+
+class PlatformBasketSummary(BaseModel):
+    platform_id: str
+    platform_name: str
+    items_subtotal_inr: float
+    delivery_fee_inr: float
+    handling_fee_inr: float
+    total_inr: float
+    eta_min: int
+    free_delivery_gap_inr: float
+    line_items: list[str] = Field(default_factory=list)
+
+
+class PantryOptimizeResponse(BaseModel):
+    project_id: str
+    all_ingredients: list[str] = Field(default_factory=list)
+    missing_ingredients: list[str] = Field(default_factory=list)
+    servings_multiplier: float
+    items: list[IngredientBasketItem] = Field(default_factory=list)
+    platform_totals: list[PlatformBasketSummary] = Field(default_factory=list)
+    split_total_inr: float
+    split_recommended: bool
+    split_breakdown: list[str] = Field(default_factory=list)
+    verdict: str
+    pricing_note: str

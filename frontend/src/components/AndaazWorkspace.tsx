@@ -13,6 +13,7 @@ import {
   MessageSquarePlus,
   RefreshCw,
   Share2,
+  ShoppingBag,
   Sparkles,
   Square,
   Upload,
@@ -30,9 +31,10 @@ import {
 } from "@/lib/api";
 import type { HealthStatus, PanCheckResult, RecipeProject } from "@/lib/types";
 import { FrameWithBoxes } from "./FrameWithBoxes";
+import { PantryBasketPanel } from "./PantryBasketPanel";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
 
-type ActiveTab = "recipe" | "cues" | "pan-check";
+type ActiveTab = "recipe" | "cues" | "pan-check" | "pantry";
 type CaptureMode = "upload" | "camera";
 
 const PIPELINE_STAGES = [
@@ -638,6 +640,17 @@ export function AndaazWorkspace() {
                   <Camera size={16} aria-hidden="true" />
                   Does My Pan Look Right?
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-pantry"
+                  className="tab-btn"
+                  aria-selected={activeTab === "pantry"}
+                  onClick={() => setActiveTab("pantry")}
+                >
+                  <ShoppingBag size={16} aria-hidden="true" />
+                  Pantry &amp; Basket
+                </button>
               </div>
 
               {/* Panel 1: Visual Recipe */}
@@ -1001,6 +1014,13 @@ export function AndaazWorkspace() {
                       })()}
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Panel 4: Pantry & Quick-Commerce Basket */}
+              <div role="tabpanel" aria-labelledby="tab-pantry" hidden={activeTab !== "pantry"}>
+                <div className="panel-body">
+                  <PantryBasketPanel project={activeProject} />
                 </div>
               </div>
             </div>

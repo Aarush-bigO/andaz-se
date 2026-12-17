@@ -116,3 +116,50 @@ export interface HealthStatus {
   has_aws_bedrock: boolean;
   ffmpeg_available: boolean;
 }
+
+export interface PlatformItemOption {
+  platform_id: string;
+  platform_name: string;
+  product_title: string;
+  pack_amount: number;
+  pack_unit: string;
+  pack_price_inr: number;
+  packs_needed: number;
+  line_total_inr: number;
+  unit_price_label: string;
+  search_url: string;
+}
+
+export interface IngredientBasketItem {
+  ingredient: string;
+  normalized_name: string;
+  needed_label: string;
+  options: PlatformItemOption[];
+  cheapest_platform: string;
+}
+
+export interface PlatformBasketSummary {
+  platform_id: string;
+  platform_name: string;
+  items_subtotal_inr: number;
+  delivery_fee_inr: number;
+  handling_fee_inr: number;
+  total_inr: number;
+  eta_min: number;
+  free_delivery_gap_inr: number;
+  line_items: string[];
+}
+
+export interface PantryOptimizeResponse {
+  project_id: string;
+  all_ingredients: string[];
+  missing_ingredients: string[];
+  servings_multiplier: number;
+  items: IngredientBasketItem[];
+  platform_totals: PlatformBasketSummary[];
+  split_total_inr: number;
+  split_recommended: boolean;
+  split_breakdown: string[];
+  verdict: string;
+  pricing_note: string;
+}

@@ -98,3 +98,13 @@ def test_api_demo_ask_public_and_pan_check() -> None:
         )
         assert pan_res.status_code == 200
         assert pan_res.json()["step_number"] == 2
+
+        pantry_res = client.post(
+            f"/api/projects/{demo_id}/pantry-optimize",
+            json={"owned_ingredients": ["Desi ghee"], "servings_multiplier": 1.0},
+        )
+        assert pantry_res.status_code == 200
+        pantry_data = pantry_res.json()
+        assert "Desi ghee" not in pantry_data["missing_ingredients"]
+        assert len(pantry_data["platform_totals"]) == 3
+        assert pantry_data["verdict"]

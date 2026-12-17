@@ -15,6 +15,8 @@ from app.schemas import (
     ClarificationRequest,
     HealthStatus,
     PanCheckResult,
+    PantryOptimizeRequest,
+    PantryOptimizeResponse,
     PublicRecipePayload,
     RecipeProject,
     TranscriptSegment,
@@ -40,6 +42,7 @@ from app.services.strands_recipe_agent import (
     run_pan_check_with_strands,
     synthesize_recipe_with_strands,
 )
+from app.services.pantry_optimizer import optimize_pantry_basket
 
 
 @asynccontextmanager
@@ -390,4 +393,16 @@ async def check_pan_photo(
         step=target_step,
         uploaded_photo_path=photo_path,
         uploaded_photo_url=f"/media/uploads/{fname}",
+    )
+
+
+@app.post("/api/projects/{project_id}/pantry-optimize", response_model=PantryOptimizeResponse)
+def optimize_recipe_pantry(project_id: str, req: PantryOptimizeRequest) -> PantryOptimizeResponse:
+    proj = load_project(project_id)
+    if proj is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return optimize_pantry_basket(
+        project=proj,
+        owned_ingredients=req.owned_ingredients,
+        servings_multiplier=req.servings_multiplier,
     )

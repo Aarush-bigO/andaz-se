@@ -2,6 +2,7 @@ import type {
   AskPagePayload,
   HealthStatus,
   PanCheckResult,
+  PantryOptimizeResponse,
   PublicRecipePayload,
   RecipeProject,
 } from "./types";
@@ -99,5 +100,20 @@ export function submitPanCheck(
   return requestJson<PanCheckResult>(`/api/projects/${projectId}/pan-check`, {
     method: "POST",
     body: form,
+  });
+}
+
+export function optimizeRecipePantry(
+  projectId: string,
+  ownedIngredients: string[],
+  servingsMultiplier: number,
+): Promise<PantryOptimizeResponse> {
+  return requestJson<PantryOptimizeResponse>(`/api/projects/${projectId}/pantry-optimize`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      owned_ingredients: ownedIngredients,
+      servings_multiplier: servingsMultiplier,
+    }),
   });
 }
