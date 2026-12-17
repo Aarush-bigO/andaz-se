@@ -54,29 +54,38 @@ def test_parse_aws_transcribe_payload_segments() -> None:
     assert segs[0].text == "Thoda sa ghee garam karo"
 
 
-def test_api_demo_clarify_and_pan_check() -> None:
+def test_api_demo_ask_public_and_pan_check() -> None:
     with TestClient(app) as client:
         health = client.get("/api/health")
         assert health.status_code == 200
         assert health.json()["ffmpeg_available"] is True
 
-        projects = client.get("/api/projects")
-        assert projects.status_code == 200
-        data = projects.json()
-        assert len(data) >= 1
-        demo_id = "demo-gajar-halwa"
+        # Ensure clean demo seed
+        demo = client.post("/api/projects/demo").json()
+        demo_id = demo["id"]
+        assert demo["ask_token"] == "dadi-halwa-ask"
+        assert len(demo["vague_cues"][0]["boxes"]) >= 1
 
-        clarify = client.post(
-            f"/api/projects/{demo_id}/clarify",
-            json={"cue_id": "cue-1", "answer_text": "2 tbsp cow ghee"},
+        # Public read-only family recipe endpoint hides ask_token
+        pub = client.get(f"/api/public/{demo_id}")
+        assert pub.status_code == 200
+        assert "ask_token" not in pub.json()
+
+        # Ask token page endpoint & voice/text answer merge
+        ask = client.get("/api/ask/dadi-halwa-ask")
+        assert ask.status_code == 200
+        assert ask.json()["cook_name"] == "Dadi"
+
+        ans = client.post(
+            "/api/ask/dadi-halwa-ask",
+            data={"cue_id": "cue-1", "answer_text": "2 big spoons cow ghee"},
         )
-        assert clarify.status_code == 200
-        updated = clarify.json()
-        cue1 = next(c for c in updated["vague_cues"] if c["id"] == "cue-1")
-        assert cue1["clarified_by_cook"] == "2 tbsp cow ghee"
+        assert ans.status_code == 200
+        cue1 = next(c for c in ans.json()["vague_cues"] if c["id"] == "cue-1")
+        assert cue1["clarified_by_cook"] == "2 big spoons cow ghee"
         assert cue1["ambiguity_score"] < 0.5
 
-        # Reset demo so default seed stays clean after test
+        # Reset demo after test
         client.post("/api/projects/demo")
 
         buf = BytesIO()

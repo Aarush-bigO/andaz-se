@@ -5,6 +5,16 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class FrameBox(BaseModel):
+    """Normalized 0-1000 bounding box highlighting the hand, ladle, or food cue on a frame."""
+
+    label: str
+    x1: float = Field(ge=0.0, le=1000.0)
+    y1: float = Field(ge=0.0, le=1000.0)
+    x2: float = Field(ge=0.0, le=1000.0)
+    y2: float = Field(ge=0.0, le=1000.0)
+
+
 class TranscriptWord(BaseModel):
     word: str
     start_sec: float
@@ -29,10 +39,12 @@ class VagueCue(BaseModel):
     segment_id: str
     ambiguity_score: float = Field(ge=0.0, le=1.0)
     burst_frame_urls: list[str] = Field(default_factory=list)
+    boxes: list[FrameBox] = Field(default_factory=list)
     resolved_meaning: str = ""
     gesture_note: str = ""
     clarification_prompt: str = ""
     clarified_by_cook: str = ""
+    clarification_audio_url: str | None = None
 
 
 class VisualCheckpoint(BaseModel):
@@ -42,6 +54,7 @@ class VisualCheckpoint(BaseModel):
     aroma_sound_cue: str
     reference_frame_url: str
     failure_sign: str
+    boxes: list[FrameBox] = Field(default_factory=list)
 
 
 class RecipeStep(BaseModel):
@@ -63,6 +76,29 @@ class ClarificationRequest(BaseModel):
     answer_text: str
 
 
+class AskPagePayload(BaseModel):
+    project_id: str
+    title: str
+    dish_name: str
+    cook_name: str
+    vague_cues: list[VagueCue]
+
+
+class PublicRecipePayload(BaseModel):
+    id: str
+    title: str
+    cook_name: str
+    dish_name: str
+    created_at: datetime
+    execution_mode: Literal["aws-strands", "hybrid-strands", "demo-local"]
+    aws_services_used: list[str] = Field(default_factory=list)
+    video_url: str | None = None
+    duration_sec: float
+    vague_cues: list[VagueCue] = Field(default_factory=list)
+    steps: list[RecipeStep] = Field(default_factory=list)
+    summary_notes: list[str] = Field(default_factory=list)
+
+
 class PanCheckResult(BaseModel):
     step_number: int
     status: Literal["ready", "keep_cooking", "warning", "demo"]
@@ -76,6 +112,7 @@ class PanCheckResult(BaseModel):
 
 class RecipeProject(BaseModel):
     id: str
+    ask_token: str = ""
     title: str
     cook_name: str = "Dadi"
     dish_name: str

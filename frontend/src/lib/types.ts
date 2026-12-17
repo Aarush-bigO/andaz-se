@@ -1,3 +1,11 @@
+export interface FrameBox {
+  label: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
 export interface TranscriptSegment {
   id: string;
   start_sec: number;
@@ -15,10 +23,12 @@ export interface VagueCue {
   segment_id: string;
   ambiguity_score: number;
   burst_frame_urls: string[];
+  boxes: FrameBox[];
   resolved_meaning: string;
   gesture_note: string;
   clarification_prompt: string;
   clarified_by_cook: string;
+  clarification_audio_url?: string | null;
 }
 
 export interface VisualCheckpoint {
@@ -28,6 +38,7 @@ export interface VisualCheckpoint {
   aroma_sound_cue: string;
   reference_frame_url: string;
   failure_sign: string;
+  boxes: FrameBox[];
 }
 
 export interface RecipeStep {
@@ -46,6 +57,7 @@ export interface RecipeStep {
 
 export interface RecipeProject {
   id: string;
+  ask_token: string;
   title: string;
   cook_name: string;
   dish_name: string;
@@ -57,6 +69,29 @@ export interface RecipeProject {
   s3_video_uri?: string | null;
   duration_sec: number;
   transcript_segments: TranscriptSegment[];
+  vague_cues: VagueCue[];
+  steps: RecipeStep[];
+  summary_notes: string[];
+}
+
+export interface AskPagePayload {
+  project_id: string;
+  title: string;
+  dish_name: string;
+  cook_name: string;
+  vague_cues: VagueCue[];
+}
+
+export interface PublicRecipePayload {
+  id: string;
+  title: string;
+  cook_name: string;
+  dish_name: string;
+  created_at: string;
+  execution_mode: "aws-strands" | "hybrid-strands" | "demo-local";
+  aws_services_used: string[];
+  video_url?: string | null;
+  duration_sec: number;
   vague_cues: VagueCue[];
   steps: RecipeStep[];
   summary_notes: string[];

@@ -11,6 +11,7 @@ from strands.models.openai import OpenAIModel
 
 from app.config import FRAMES_DIR, settings
 from app.schemas import (
+    FrameBox,
     PanCheckResult,
     RecipeStep,
     TranscriptSegment,
@@ -24,6 +25,7 @@ class SynthesizedCueResolution(BaseModel):
     resolved_meaning: str
     gesture_note: str
     clarification_prompt: str
+    focus_box: FrameBox | None = None
 
 
 class SynthesizedStep(BaseModel):
@@ -43,6 +45,7 @@ class SynthesizedStep(BaseModel):
     aroma_sound_cue: str
     failure_sign: str
     reference_frame_url: str
+    focus_box: FrameBox | None = None
 
 
 class AgentRecipeSynthesis(BaseModel):
@@ -50,6 +53,12 @@ class AgentRecipeSynthesis(BaseModel):
     cue_resolutions: list[SynthesizedCueResolution]
     steps: list[SynthesizedStep]
     summary_notes: list[str]
+
+
+class MergedAnswerOutput(BaseModel):
+    refined_note: str
+    updated_measure: str
+    resolved: bool
 
 
 class PanCheckLLMOutput(BaseModel):
@@ -116,7 +125,7 @@ def synthesize_recipe_with_strands(
 ) -> tuple[list[RecipeStep], list[VagueCue], list[str], str]:
     """
     Use AWS Strands Agents to align Hindi/Hinglish/English commentary with extracted
-    keyframes, resolving vague cues ('thoda sa', 'andaaz se') into visual checkpoints.
+    keyframes, preserving literal colloquial measures and locating visual focus boxes.
     """
     model, provider_label = build_strands_model()
 
@@ -144,12 +153,11 @@ def synthesize_recipe_with_strands(
         structured_output_model=AgentRecipeSynthesis,
         system_prompt=(
             "You are Andaaz Se, a culinary preservation agent powered by AWS Strands Agents. "
-            "Your job is to preserve intuitive home-cooking wisdom (especially Indian family "
-            "commentary like 'thoda sa', 'andaaz se', 'jab tak rang na badle') into exact, "
-            "beginner-proof steps anchored to visual state checkpoints. "
-            "Always inspect the transcript timeline, vague cues, and attached video frames. "
-            "Never invent ungrounded timings without tying each step to a visual checkpoint "
-            "and choosing the closest reference_frame_url from the provided frames."
+            "Preserve intuitive home-cooking commentary ('thoda sa', 'andaaz se', 'chutki bhar') "
+            "verbatim alongside visual cues rather than inventing fake precision. "
+            "For each vague cue and recipe step, pick the closest reference_frame_url from the "
+            "provided frames and provide a normalized 0-1000 focus_box highlighting the hand, "
+            "spoon, kadai, or ingredient transition in that frame."
         ),
     )
 
@@ -157,14 +165,13 @@ def synthesize_recipe_with_strands(
         {
             "text": (
                 f"Dish: {dish_name}\nCook: {cook_name}\n"
-                "Call the tools to read the timestamped transcript and detected vague cues, "
-                "inspect the attached frames, resolve each cue's probable measure/visual meaning, "
-                "and produce ordered RecipeSteps with concrete visual checkpoints."
+                "Call the tools to inspect the timestamped transcript and detected vague cues, "
+                "examine the attached frames, preserve original spoken phrases in original_phrase, "
+                "and output ordered RecipeSteps with visual checkpoints and focus_box coordinates."
             )
         }
     ]
 
-    # Attach up to 8 representative frames so the multimodal model directly sees pan state
     attached_urls: list[str] = []
     for cue in cues[:4]:
         if cue.burst_frame_urls:
@@ -195,6 +202,7 @@ def synthesize_recipe_with_strands(
                         "resolved_meaning": res.resolved_meaning,
                         "gesture_note": res.gesture_note,
                         "clarification_prompt": res.clarification_prompt,
+                        "boxes": [res.focus_box] if res.focus_box else [],
                     }
                 )
             )
@@ -224,6 +232,7 @@ def synthesize_recipe_with_strands(
                     aroma_sound_cue=s.aroma_sound_cue,
                     reference_frame_url=ref_url,
                     failure_sign=s.failure_sign,
+                    boxes=[s.focus_box] if s.focus_box else [],
                 ),
             )
         )
@@ -241,13 +250,15 @@ def _deterministic_fallback_synthesis(
     cues_by_seg: dict[str, list[VagueCue]] = {}
     updated_cues: list[VagueCue] = []
     for cue in cues:
+        default_box = FrameBox(label=cue.phrase, x1=260, y1=200, x2=740, y2=780)
         enriched = cue.model_copy(
             update={
                 "resolved_meaning": (
-                    "Visual estimate from burst frames around timestamp "
-                    f"{cue.timestamp_sec}s (add ANTHROPIC_API_KEY / Bedrock for AI vision refinement)."
+                    f"Captured verbatim as '{cue.phrase}' around {cue.timestamp_sec}s "
+                    "(configure ANTHROPIC_API_KEY or Bedrock for Strands Vision)."
                 ),
-                "gesture_note": f"Captured {len(cue.burst_frame_urls)} burst frames around '{cue.phrase}'.",
+                "gesture_note": f"Extracted {len(cue.burst_frame_urls)} burst frames around '{cue.phrase}'.",
+                "boxes": [default_box] if cue.burst_frame_urls else [],
             }
         )
         updated_cues.append(enriched)
@@ -262,6 +273,7 @@ def _deterministic_fallback_synthesis(
         elif overview_frames:
             ref_frame = overview_frames[min(idx - 1, len(overview_frames) - 1)][1]
 
+        phrase = seg_cues[0].phrase if seg_cues else "as shown"
         steps.append(
             RecipeStep(
                 step_number=idx,
@@ -271,8 +283,8 @@ def _deterministic_fallback_synthesis(
                 spoken_instruction=seg.text,
                 structured_instruction=seg.text,
                 ingredients_used=[],
-                estimated_measure=seg_cues[0].phrase if seg_cues else "As shown in frame",
-                original_phrase=seg_cues[0].phrase if seg_cues else "",
+                estimated_measure=phrase,
+                original_phrase=phrase,
                 cue_ids=[c.id for c in seg_cues],
                 visual_checkpoint=VisualCheckpoint(
                     label=f"Frame check at {seg.start_sec:.1f}s",
@@ -281,15 +293,42 @@ def _deterministic_fallback_synthesis(
                     aroma_sound_cue="Listen for gentle sizzle before moving on",
                     reference_frame_url=ref_frame,
                     failure_sign="Browning too fast or sticking to bottom",
+                    boxes=[FrameBox(label=phrase, x1=260, y1=200, x2=740, y2=780)] if ref_frame else [],
                 ),
             )
         )
 
     notes = [
-        f"Processed {len(segments)} transcript segments and {len(updated_cues)} vague cues locally.",
-        "Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or AWS Bedrock in .env to enable live Strands Vision alignment.",
+        f"Processed {len(segments)} transcript segments and {len(updated_cues)} intuitive cues locally.",
+        "Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or AWS Bedrock in .env for live Strands Vision.",
     ]
     return steps, updated_cues, notes, "demo-local"
+
+
+def merge_cook_answer_with_strands(
+    cook_name: str,
+    cue: VagueCue,
+    answer_text: str,
+) -> tuple[str, str]:
+    """Merge a cook's voice/text answer back into the recipe preserving their exact words."""
+    model, _ = build_strands_model()
+    if model is None:
+        return f"{cook_name} noted: {answer_text}", answer_text
+
+    agent = Agent(
+        model=model,
+        structured_output_model=MergedAnswerOutput,
+        system_prompt=(
+            "You merge a family cook's clarification into a recipe step. "
+            "Keep their exact phrasing and household units verbatim without inventing extra precision."
+        ),
+    )
+    res = agent(
+        f"Cook: {cook_name}\nOriginal phrase: {cue.phrase}\n"
+        f"Question: {cue.clarification_prompt}\nAnswer: {answer_text}"
+    )
+    parsed: MergedAnswerOutput = res.structured_output
+    return parsed.refined_note, parsed.updated_measure
 
 
 def run_pan_check_with_strands(

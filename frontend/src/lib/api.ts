@@ -1,9 +1,13 @@
-import type { HealthStatus, PanCheckResult, RecipeProject } from "./types";
-
-const API_BASE = "";
+import type {
+  AskPagePayload,
+  HealthStatus,
+  PanCheckResult,
+  PublicRecipePayload,
+  RecipeProject,
+} from "./types";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${url}`, init);
+  const res = await fetch(url, init);
   if (!res.ok) {
     const detail = await res.text();
     throw new Error(detail || `Request failed (${res.status})`);
@@ -40,6 +44,48 @@ export function submitCueClarification(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ cue_id: cueId, answer_text: answerText }),
   });
+}
+
+export function submitVoiceClarification(
+  projectId: string,
+  cueId: string,
+  audioBlob: Blob,
+  answerText = "",
+): Promise<RecipeProject> {
+  const form = new FormData();
+  form.append("cue_id", cueId);
+  form.append("answer_text", answerText);
+  form.append("audio", audioBlob, "voice-note.webm");
+  return requestJson<RecipeProject>(`/api/projects/${projectId}/voice-clarify`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function fetchAskPage(token: string): Promise<AskPagePayload> {
+  return requestJson<AskPagePayload>(`/api/ask/${encodeURIComponent(token)}`);
+}
+
+export function submitAskAnswer(
+  token: string,
+  cueId: string,
+  answerText: string,
+  audioBlob?: Blob | null,
+): Promise<AskPagePayload> {
+  const form = new FormData();
+  form.append("cue_id", cueId);
+  form.append("answer_text", answerText);
+  if (audioBlob) {
+    form.append("audio", audioBlob, "cook-answer.webm");
+  }
+  return requestJson<AskPagePayload>(`/api/ask/${encodeURIComponent(token)}`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function fetchPublicRecipe(projectId: string): Promise<PublicRecipePayload> {
+  return requestJson<PublicRecipePayload>(`/api/public/${encodeURIComponent(projectId)}`);
 }
 
 export function submitPanCheck(
