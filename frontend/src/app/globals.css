@@ -1781,3 +1781,748 @@ dialog.app-dialog::backdrop {
 .footer-col a:hover {
   color: var(--accent);
 }
+
+/* ============================================================================
+   Stripe-Grade 3D Depth, Moving Silk Ribbons, Particle Globe & Signal Flow
+   (Strictly using Andaaz Se dark-clay + terracotta + saffron + sage palette)
+   ============================================================================ */
+
+.app-shell {
+  border-inline: 1px solid rgb(247 239 229 / 0.07);
+}
+
+.stripe-rail-section {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 2rem;
+}
+
+.two-tone-heading {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.two-tone-heading span {
+  color: var(--text-muted);
+}
+
+/* Live Counter + Hero Silk Ribbon + 3D Stage */
+.stripe-hero-stage {
+  position: relative;
+}
+
+.silk-ribbon-aura {
+  position: absolute;
+  inset: -40px -20px auto auto;
+  inline-size: min(620px, 90%);
+  block-size: 420px;
+  background: radial-gradient(
+      ellipse at 30% 40%,
+      rgb(232 148 109 / 0.24),
+      transparent 60%
+    ),
+    radial-gradient(ellipse at 70% 55%, rgb(240 179 94 / 0.18), transparent 60%),
+    radial-gradient(ellipse at 50% 25%, rgb(105 194 145 / 0.12), transparent 65%);
+  filter: blur(28px);
+  transform: rotate(-8deg);
+  animation: silk-drift 10s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes silk-drift {
+  from {
+    transform: rotate(-8deg) translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: rotate(-4deg) translate3d(-18px, 14px, 0) scale(1.04);
+  }
+}
+
+.live-gdp-ticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgb(36 27 22 / 0.78);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.tabular-counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--sage);
+}
+
+.hero-3d-perspective {
+  perspective: 1100px;
+}
+
+.hero-3d-plane {
+  position: relative;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.floating-sdk-badge {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-end: -0.75rem;
+  transform: translateZ(44px);
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  background: rgb(24 18 14 / 0.92);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+  font-size: 0.78rem;
+  color: var(--saffron);
+}
+
+.peek-card-3d {
+  transform: translateZ(52px);
+}
+
+/* Infinite Seamless Marquee Rail */
+.marquee-rail {
+  overflow: clip;
+  border-block: 1px solid var(--border);
+  padding-block: 0.75rem;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 2.25rem;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-rail:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Stripe 3D Morphing Modular Bento */
+.stripe-bento-row1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-block-end: 1.1rem;
+}
+
+.stripe-bento-row2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+@media (max-width: 880px) {
+  .stripe-bento-row1,
+  .stripe-bento-row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stripe-bento-card {
+  position: relative;
+  text-align: start;
+  background: linear-gradient(155deg, #271d17 0%, #1d1511 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  overflow: clip;
+  transition: transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1),
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.stripe-bento-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: var(--accent);
+  box-shadow: 0 24px 55px rgb(0 0 0 / 0.48);
+  z-index: 2;
+}
+
+.bento-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.expand-chip {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}
+
+.bento-card-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.bento-card-copy {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.live-cue-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 0.85rem;
+  align-items: center;
+  margin-block-start: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .live-cue-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-cue-preview {
+  position: relative;
+  border-radius: 12px;
+  overflow: clip;
+  border: 1px solid var(--border-strong);
+  aspect-ratio: 16 / 10;
+}
+
+.live-cue-preview img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.live-scan-beam {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 3px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 14px var(--accent);
+  animation: scan-sweep 2.6s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0%,
+  100% {
+    left: 6%;
+  }
+  50% {
+    left: 92%;
+  }
+}
+
+.live-cue-feed {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cue-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.cue-feed-row.active {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.14);
+}
+
+/* 3D Metallic Foil Recipe Pass */
+.card-3d-wrap {
+  perspective: 900px;
+  padding-block: 0.6rem 0.2rem;
+}
+
+.card-3d-foil {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.15rem;
+  min-block-size: 148px;
+  background: linear-gradient(135deg, #d86e3b 0%, #a5431b 45%, #5c2714 100%);
+  border: 1px solid rgb(255 230 205 / 0.35);
+  box-shadow: 0 18px 38px rgb(0 0 0 / 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: rotateY(-12deg) rotateX(6deg);
+  transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  overflow: clip;
+}
+
+.stripe-bento-card:hover .card-3d-foil {
+  transform: rotateY(4deg) rotateX(-2deg) translateY(-4px);
+}
+
+.card-3d-foil::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%);
+  animation: foil-sheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes foil-sheen {
+  0%,
+  100% {
+    transform: translateX(-45%);
+  }
+  50% {
+    transform: translateX(45%);
+  }
+}
+
+.foil-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff6ec;
+}
+
+.foil-chip {
+  inline-size: 30px;
+  block-size: 22px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f6d598, #c79443);
+}
+
+.foil-bottom {
+  display: grid;
+  gap: 0.15rem;
+  color: #fff7ee;
+}
+
+.foil-bottom strong {
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+}
+
+.foil-bottom span {
+  font-size: 0.78rem;
+  opacity: 0.88;
+}
+
+.mini-risk-meter {
+  display: grid;
+  gap: 0.4rem;
+  margin-block-start: 0.45rem;
+}
+
+.risk-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.risk-track {
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  overflow: clip;
+}
+
+.risk-fill {
+  inline-size: 94%;
+  block-size: 100%;
+  background: linear-gradient(90deg, var(--saffron), var(--sage));
+}
+
+.mini-wave-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  block-size: 46px;
+  margin-block-start: 0.35rem;
+}
+
+.mini-wave-bar {
+  flex: 1 1 0;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: mini-wave-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes mini-wave-pulse {
+  from {
+    opacity: 0.45;
+    transform: scaleY(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.mini-split-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block-start: 0.35rem;
+}
+
+/* 3D Rotating Globe & Metric Tabs */
+.globe-section {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.globe-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.atmosphere-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  z-index: 20;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 0.35rem;
+  display: grid;
+  min-inline-size: 165px;
+  box-shadow: var(--shadow-card);
+}
+
+.atmosphere-item {
+  text-align: start;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.atmosphere-item.active,
+.atmosphere-item:hover {
+  background: rgb(232 148 109 / 0.16);
+  color: var(--accent-strong);
+}
+
+.metric-tab-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+}
+
+@media (max-width: 780px) {
+  .metric-tab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.metric-tab {
+  position: relative;
+  text-align: start;
+  padding: 1rem 1.05rem;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: grid;
+  gap: 0.25rem;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.metric-tab:last-child {
+  border-inline-end: 0;
+}
+
+.metric-tab.active {
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.08);
+}
+
+.metric-tab.active::before,
+.metric-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--saffron), transparent);
+}
+
+.metric-tab.active::before {
+  inset-block-start: -1px;
+}
+
+.metric-tab.active::after {
+  inset-block-end: -1px;
+}
+
+.metric-value {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+}
+
+.metric-label {
+  font-size: 0.82rem;
+}
+
+.globe-canvas-wrap {
+  position: relative;
+  block-size: 255px;
+  border-block-end: 1px solid var(--border);
+  overflow: clip;
+  background: radial-gradient(circle at 50% 100%, rgb(232 148 109 / 0.14), transparent 70%);
+}
+
+.globe-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+
+.globe-caption-pill {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  background: rgb(27 20 16 / 0.86);
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  max-inline-size: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Architectural Dot-Matrix Signal Diagram + Code Card */
+.dev-arch-section {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.dev-arch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: stretch;
+}
+
+@media (max-width: 880px) {
+  .dev-arch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dot-matrix-stage {
+  position: relative;
+  min-block-size: 290px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background-color: #16100d;
+  background-image: radial-gradient(rgb(247 239 229 / 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: clip;
+}
+
+.arch-svg-lines {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.signal-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.8s linear infinite;
+}
+
+.signal-line-alt {
+  stroke: var(--sage);
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.arch-node,
+.arch-hub-center {
+  position: absolute;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  background: rgb(32 24 20 / 0.94);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.78rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+}
+
+.arch-node span,
+.arch-hub-center span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.node-tl {
+  inset-block-start: 1.4rem;
+  inset-inline-start: 1rem;
+}
+
+.node-bl {
+  inset-block-end: 1.4rem;
+  inset-inline-start: 1rem;
+}
+
+.node-tr {
+  inset-block-start: 1.4rem;
+  inset-inline-end: 1rem;
+}
+
+.node-br {
+  inset-block-end: 1.4rem;
+  inset-inline-end: 1rem;
+}
+
+.arch-hub-center {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  border-color: var(--accent);
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+.code-terminal-card {
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: #140e0b;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: clip;
+}
+
+.code-topbar {
+  padding: 0.65rem 0.9rem;
+  border-block-end: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.code-tab-btn {
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.code-tab-btn.active {
+  background: rgb(232 148 109 / 0.14);
+  border-color: var(--border-strong);
+  color: var(--accent-strong);
+}
+
+.code-pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #f3e6d6;
+}
+
+.vim-status-bar {
+  padding: 0.45rem 0.9rem;
+  background: #1f1713;
+  border-block-start: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.vim-mode {
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silk-ribbon-aura,
+  .marquee-track,
+  .live-scan-beam,
+  .card-3d-foil::after,
+  .mini-wave-bar,
+  .signal-line {
+    animation: none;
+  }
+  .hero-3d-plane,
+  .stripe-bento-card,
+  .card-3d-foil {
+    transition: none;
+  }
+}

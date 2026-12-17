@@ -39,6 +39,9 @@ import { FrameWithBoxes } from "./FrameWithBoxes";
 import { InteractiveCueTimeline } from "./InteractiveCueTimeline";
 import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
+import { StripeArchDiagram } from "./StripeArchDiagram";
+import { StripeModularBento } from "./StripeModularBento";
+import { StripeScaleGlobe } from "./StripeScaleGlobe";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
 import { WinterCarousel, WINTER_PRESETS, type WinterPreset } from "./WinterCarousel";
@@ -63,6 +66,8 @@ export function AndaazWorkspace() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [stepFilter, setStepFilter] = useState<StepFilter>("all");
   const [showAllDiscovery, setShowAllDiscovery] = useState<boolean>(false);
+  const [liveCueCount, setLiveCueCount] = useState<number>(1428);
+  const [heroTilt, setHeroTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const [loading, setLoading] = useState<boolean>(true);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -121,7 +126,13 @@ export function AndaazWorkspace() {
 
   useEffect(() => {
     void loadInitial();
-    return () => stopCameraStream();
+    const id = window.setInterval(() => {
+      setLiveCueCount((c) => c + 1);
+    }, 2400);
+    return () => {
+      window.clearInterval(id);
+      stopCameraStream();
+    };
   }, []);
 
   // Light-dismiss fallback for browsers without native <dialog closedby="any">
@@ -484,13 +495,16 @@ export function AndaazWorkspace() {
 
       <div className="app-shell">
 
-      {/* Editorial Hero */}
-      <section className="editorial-hero" aria-labelledby="hero-heading">
-        <div>
-          <span className="eyebrow">
+      {/* Editorial Hero with Stripe 3D Perspective Stage & Animated Silk Ribbon */}
+      <section className="editorial-hero stripe-hero-stage" aria-labelledby="hero-heading">
+        <div className="silk-ribbon-aura" aria-hidden="true" />
+
+        <div style={{ position: "relative", zIndex: 2 }}>
+          <div className="live-gdp-ticker">
             <span className="eyebrow-dot" aria-hidden="true" />
-            A LITTLE OF HOME, KEPT FOREVER
-          </span>
+            <span>Kitchen cues preserved live:</span>
+            <strong className="tabular-counter">{liveCueCount.toLocaleString()}</strong>
+          </div>
           <h2 id="hero-heading" className="editorial-title">
             Some recipes
             <br />
@@ -522,57 +536,89 @@ export function AndaazWorkspace() {
           </p>
         </div>
 
-        <div className="hero-visual-wrap">
-          <div className="arch-showcase">
-            <img
-              src="/hero-kitchen.jpg"
-              alt="Dadi and grandchild cooking gajar ka halwa together in a sunlit winter kitchen"
-              className="arch-hero-photo"
-            />
-            <div className="arch-photo-vignette" aria-hidden="true" />
-            <span className="arch-photo-caption">The way she showed you.</span>
-          </div>
-
-          <div className="peek-card" aria-label="Example step card">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "0.72rem",
-                color: "var(--text-muted)",
-              }}
-            >
-              <span style={{ letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                A STEP, WITH ITS STORY
-              </span>
-              <span>Example</span>
+        <div
+          className="hero-visual-wrap hero-3d-perspective"
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            setHeroTilt({ rx: Number((-ny * 10).toFixed(2)), ry: Number((nx * 12).toFixed(2)) });
+          }}
+          onMouseLeave={() => setHeroTilt({ rx: 0, ry: 0 })}
+        >
+          <div
+            className="hero-3d-plane"
+            style={{
+              transform: `rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
+            }}
+          >
+            <div className="arch-showcase">
+              <img
+                src="/hero-kitchen.jpg"
+                alt="Dadi and grandchild cooking gajar ka halwa together in a sunlit winter kitchen"
+                className="arch-hero-photo"
+              />
+              <div className="arch-photo-vignette" aria-hidden="true" />
+              <span className="arch-photo-caption">The way she showed you.</span>
             </div>
-            <p
-              style={{
-                margin: "0.45rem 0 0",
-                fontFamily: "var(--font-display), Georgia, serif",
-                fontSize: "1.35rem",
-              }}
-            >
-              &ldquo;Thoda sa desi ghee&rdquo;
-            </p>
-            <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "var(--sage)" }}>
-              Watch the gesture ↗ <span style={{ marginInlineStart: "0.5rem" }}>00:14</span>
-            </p>
-            <div
-              style={{
-                marginBlockStart: "0.75rem",
-                paddingBlockStart: "0.65rem",
-                borderBlockStart: "1px solid var(--border)",
-                fontSize: "0.84rem",
-                color: "var(--accent-strong)",
-              }}
-            >
-              ? How do you know the carrots are glossy enough?
+
+            <div className="floating-sdk-badge" aria-hidden="true">
+              <code>strands.tool(&quot;detect_vague_cues&quot;)</code>
+            </div>
+
+            <div className="peek-card peek-card-3d" aria-label="Example step card">
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "0.72rem",
+                  color: "var(--text-muted)",
+                }}
+              >
+                <span style={{ letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                  A STEP, WITH ITS STORY
+                </span>
+                <span>Example</span>
+              </div>
+              <p
+                style={{
+                  margin: "0.45rem 0 0",
+                  fontFamily: "var(--font-display), Georgia, serif",
+                  fontSize: "1.35rem",
+                }}
+              >
+                &ldquo;Thoda sa desi ghee&rdquo;
+              </p>
+              <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "var(--sage)" }}>
+                Watch the gesture ↗ <span style={{ marginInlineStart: "0.5rem" }}>00:14</span>
+              </p>
+              <div
+                style={{
+                  marginBlockStart: "0.75rem",
+                  paddingBlockStart: "0.65rem",
+                  borderBlockStart: "1px solid var(--border)",
+                  fontSize: "0.84rem",
+                  color: "var(--accent-strong)",
+                }}
+              >
+                ? How do you know the carrots are glossy enough?
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Stripe-Style Seamless Infinite Marquee Strip */}
+      <div className="marquee-rail" aria-label="Featured regional dishes and AWS services">
+        <div className="marquee-track">
+          {[...WINTER_PRESETS, ...WINTER_PRESETS].map((p, idx) => (
+            <span key={`${p.id}-${idx}`} className="marquee-chip">
+              <span className="eyebrow-dot" aria-hidden="true" />
+              {p.dish}
+            </span>
+          ))}
+        </div>
+      </div>
 
       <div className="promise-strip">
         <span>Every step has a source frame.</span>
@@ -1481,6 +1527,21 @@ export function AndaazWorkspace() {
       </dialog>
 
       <ToastRegion toasts={toasts} onDismiss={dismissToast} suppressed={modalOpen} />
+
+      {/* Stripe-Style 3D Morphing Modular Bento Showcase */}
+      <StripeModularBento
+        onJumpTab={(tab) => {
+          setShowAdditionalStudio(false);
+          setActiveTab(tab);
+          document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
+
+      {/* Stripe-Style 3D Particle Globe & Metric Switcher */}
+      <StripeScaleGlobe />
+
+      {/* Stripe-Style Animated AWS Strands Signal Flow & Code Card */}
+      <StripeArchDiagram />
 
       {/* Swiggy-Style Feature Promo Banner */}
       {activeProject && (
