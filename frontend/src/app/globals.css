@@ -2338,7 +2338,7 @@ dialog.app-dialog::backdrop {
 
 .globe-canvas-wrap {
   position: relative;
-  block-size: 255px;
+  block-size: 360px;
   border-block-end: 1px solid var(--border);
   overflow: clip;
   background: radial-gradient(circle at 50% 100%, rgb(232 148 109 / 0.14), transparent 70%);
@@ -2348,6 +2348,15 @@ dialog.app-dialog::backdrop {
   inline-size: 100%;
   block-size: 100%;
   display: block;
+}
+
+.interactive-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.interactive-canvas:active {
+  cursor: grabbing;
 }
 
 .globe-caption-pill {
