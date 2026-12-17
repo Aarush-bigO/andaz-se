@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 from io import BytesIO
+import shutil
+import subprocess
+from pathlib import Path
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from app.config import DATA_DIR, FRAMES_DIR, UPLOADS_DIR
 from app.main import app
 from app.schemas import TranscriptSegment
 from app.services.aws_pipeline import parse_aws_transcribe_payload
 from app.services.cue_detector import detect_vague_cues_from_transcript
+from app.services.media_processor import get_ffmpeg_path
 
 
 def test_detect_hinglish_vague_cues() -> None:
@@ -108,3 +113,60 @@ def test_api_demo_ask_public_and_pan_check() -> None:
         assert "Desi ghee" not in pantry_data["missing_ingredients"]
         assert len(pantry_data["platform_totals"]) == 3
         assert pantry_data["verdict"]
+
+
+def test_upload_real_mp4_extracts_frames_and_cues(tmp_path: Path) -> None:
+    sample_mp4 = tmp_path / "sample_kitchen.mp4"
+    ffmpeg = get_ffmpeg_path()
+    subprocess.run(
+        [
+            ffmpeg,
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=orange:s=320x240:d=5",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=16000:cl=mono",
+            "-t",
+            "5",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            str(sample_mp4),
+        ],
+        capture_output=True,
+        check=True,
+    )
+
+    created_id = ""
+    try:
+        with TestClient(app) as client, sample_mp4.open("rb") as f:
+            res = client.post(
+                "/api/projects/upload",
+                data={
+                    "title": "Test Chai",
+                    "dish_name": "Masala Chai",
+                    "cook_name": "Maa",
+                    "manual_transcript": "Thoda sa adrak aur andaaz se doodh daalo.",
+                },
+                files={"video": ("sample_kitchen.mp4", f, "video/mp4")},
+            )
+        assert res.status_code == 200
+        proj = res.json()
+        created_id = proj["id"]
+        assert proj["duration_sec"] >= 4.0
+        assert len(proj["vague_cues"]) >= 2
+        assert len(proj["vague_cues"][0]["burst_frame_urls"]) >= 1
+        assert len(proj["steps"]) >= 1
+    finally:
+        if created_id:
+            (DATA_DIR / f"{created_id}.json").unlink(missing_ok=True)
+            shutil.rmtree(FRAMES_DIR / created_id, ignore_errors=True)
+            for p in UPLOADS_DIR.glob(f"{created_id}*"):
+                p.unlink(missing_ok=True)
