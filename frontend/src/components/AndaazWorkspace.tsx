@@ -12,6 +12,7 @@ import {
   Copy,
   Flame,
   MessageSquarePlus,
+  Plus,
   RefreshCw,
   Search,
   Share2,
@@ -33,6 +34,7 @@ import {
   uploadRecipeVideo,
 } from "@/lib/api";
 import type { HealthStatus, PanCheckResult, RecipeProject } from "@/lib/types";
+import { AdditionalFeaturePanel } from "./AdditionalFeaturePanel";
 import { FrameWithBoxes } from "./FrameWithBoxes";
 import { InteractiveCueTimeline } from "./InteractiveCueTimeline";
 import { PanCompareSlider } from "./PanCompareSlider";
@@ -57,6 +59,7 @@ export function AndaazWorkspace() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("recipe");
+  const [showAdditionalStudio, setShowAdditionalStudio] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [stepFilter, setStepFilter] = useState<StepFilter>("all");
   const [showAllDiscovery, setShowAllDiscovery] = useState<boolean>(false);
@@ -377,6 +380,7 @@ export function AndaazWorkspace() {
       void loadInitial();
       return;
     }
+    setShowAdditionalStudio(false);
     setSelectedId(found.id);
     setPanResult(null);
     if (found.steps.length > 0) setPanStepNumber(found.steps[0].step_number);
@@ -731,15 +735,16 @@ export function AndaazWorkspace() {
               </div>
             </div>
 
-            {projects.length > 1 && (
+            {projects.length > 0 && (
               <nav className="project-switcher" aria-label="Saved recipe projects">
                 {projects.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     className="project-chip"
-                    aria-pressed={p.id === activeProject.id}
+                    aria-pressed={!showAdditionalStudio && p.id === activeProject.id}
                     onClick={() => {
+                      setShowAdditionalStudio(false);
                       setSelectedId(p.id);
                       setPanResult(null);
                       if (p.steps.length > 0) setPanStepNumber(p.steps[0].step_number);
@@ -748,13 +753,50 @@ export function AndaazWorkspace() {
                     {p.title}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="project-chip chip-additional"
+                  aria-pressed={showAdditionalStudio}
+                  onClick={() => setShowAdditionalStudio((prev) => !prev)}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  Additional Feature
+                </button>
               </nav>
             )}
 
-            <InteractiveCueTimeline
-              project={activeProject}
-              onJumpToStep={(n) => setPanStepNumber(n)}
-            />
+            {showAdditionalStudio ? (
+              <AdditionalFeaturePanel
+                customProjects={projects.filter((p) => !p.id.startsWith("demo-"))}
+                onOpenUploadModal={(mode) => {
+                  setCaptureMode(mode);
+                  setModalOpen(true);
+                  uploadDialogRef.current?.showModal();
+                  if (mode === "camera") void startCameraPreview();
+                }}
+                onSelectCustom={(cp) => switchToProject(cp.id, `Opened ${cp.title}`)}
+                onCopyAskLink={(cp) => {
+                  if (!cp.ask_token) return;
+                  const url = `${window.location.origin}/ask/${cp.ask_token}`;
+                  void navigator.clipboard?.writeText(url);
+                  pushToast("Link Copied", `Share with ${cp.cook_name}: ${url}`, "success");
+                }}
+                onQuickCreateFromDraft={(draft) => {
+                  setUploadTitle(draft.title);
+                  setUploadDish(draft.dish);
+                  setUploadCook(draft.cook);
+                  setUploadTranscript(draft.transcript);
+                  setCaptureMode("upload");
+                  setModalOpen(true);
+                  uploadDialogRef.current?.showModal();
+                }}
+              />
+            ) : (
+              <>
+                <InteractiveCueTimeline
+                  project={activeProject}
+                  onJumpToStep={(n) => setPanStepNumber(n)}
+                />
 
             <div>
               <div className="tablist" role="tablist" aria-label="Recipe inspection views">
@@ -1218,12 +1260,14 @@ export function AndaazWorkspace() {
               </div>
 
               {/* Panel 4: Pantry & Quick-Commerce Basket */}
-              <div role="tabpanel" aria-labelledby="tab-pantry" hidden={activeTab !== "pantry"}>
-                <div className="panel-body">
-                  <PantryBasketPanel project={activeProject} />
+                  <div role="tabpanel" aria-labelledby="tab-pantry" hidden={activeTab !== "pantry"}>
+                    <div className="panel-body">
+                      <PantryBasketPanel project={activeProject} />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         ) : null}
       </section>

@@ -418,6 +418,20 @@ select {
   color: var(--accent-ink);
 }
 
+.chip-additional {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.chip-additional[aria-pressed="true"] {
+  border-style: solid;
+}
+
+.additional-panel {
+  border-color: var(--accent);
+}
+
 /* Single-row scrollable accessible tablist */
 .tablist {
   display: flex;
