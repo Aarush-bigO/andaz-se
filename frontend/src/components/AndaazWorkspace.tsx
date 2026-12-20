@@ -35,7 +35,9 @@ import {
 } from "@/lib/api";
 import type { HealthStatus, PanCheckResult, RecipeProject } from "@/lib/types";
 import { AdditionalFeaturePanel } from "./AdditionalFeaturePanel";
+import { CookAlongVoiceButton } from "./CookAlongVoiceButton";
 import { FrameWithBoxes } from "./FrameWithBoxes";
+import { HeroCueInspector } from "./HeroCueInspector";
 import { InteractiveCueTimeline } from "./InteractiveCueTimeline";
 import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
@@ -45,6 +47,7 @@ import { StripeScaleGlobe } from "./StripeScaleGlobe";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
 import { WinterCarousel, WINTER_PRESETS, type WinterPreset } from "./WinterCarousel";
+import { WinterSnowfall } from "./WinterSnowfall";
 
 type ActiveTab = "recipe" | "cues" | "pan-check" | "pantry";
 type CaptureMode = "upload" | "camera";
@@ -437,7 +440,8 @@ export function AndaazWorkspace() {
   });
 
   return (
-    <>
+    <div className="snow-stage-root">
+      <WinterSnowfall />
       {/* Sticky Swiggy-Style Top Navigation Bar */}
       <header className="sticky-header">
         <div className="sticky-header-inner">
@@ -513,8 +517,8 @@ export function AndaazWorkspace() {
             <em>written.</em>
           </h2>
           <p className="editorial-copy">
-            Thoda sa ghee. Andaaz se doodh. Keep their way of cooking — and the exact visual
-            cues and voice that make it theirs.
+            Thoda sa ghee. Andaaz se doodh. Turn family cooking videos into visual steps with
+            their exact cues and voice.
           </p>
           <div className="hero-cta-row">
             <button
@@ -531,9 +535,6 @@ export function AndaazWorkspace() {
               See live demo <ArrowDown size={16} aria-hidden="true" />
             </a>
           </div>
-          <p className="hint" style={{ marginBlockStart: "0.75rem" }}>
-            A video, a conversation, a visual recipe to pass on.
-          </p>
         </div>
 
         <div
@@ -542,7 +543,7 @@ export function AndaazWorkspace() {
             const rect = e.currentTarget.getBoundingClientRect();
             const nx = (e.clientX - rect.left) / rect.width - 0.5;
             const ny = (e.clientY - rect.top) / rect.height - 0.5;
-            setHeroTilt({ rx: Number((-ny * 10).toFixed(2)), ry: Number((nx * 12).toFixed(2)) });
+            setHeroTilt({ rx: Number((-ny * 6).toFixed(2)), ry: Number((nx * 8).toFixed(2)) });
           }}
           onMouseLeave={() => setHeroTilt({ rx: 0, ry: 0 })}
         >
@@ -552,58 +553,16 @@ export function AndaazWorkspace() {
               transform: `rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
             }}
           >
-            <div className="arch-showcase">
-              <img
-                src="/hero-kitchen.jpg"
-                alt="Dadi and grandchild cooking gajar ka halwa together in a sunlit winter kitchen"
-                className="arch-hero-photo"
-              />
-              <div className="arch-photo-vignette" aria-hidden="true" />
-              <span className="arch-photo-caption">The way she showed you.</span>
-            </div>
-
-            <div className="floating-sdk-badge" aria-hidden="true">
-              <code>strands.tool(&quot;detect_vague_cues&quot;)</code>
-            </div>
-
-            <div className="peek-card peek-card-3d" aria-label="Example step card">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  fontSize: "0.72rem",
-                  color: "var(--text-muted)",
-                }}
-              >
-                <span style={{ letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                  A STEP, WITH ITS STORY
-                </span>
-                <span>Example</span>
-              </div>
-              <p
-                style={{
-                  margin: "0.45rem 0 0",
-                  fontFamily: "var(--font-display), Georgia, serif",
-                  fontSize: "1.35rem",
-                }}
-              >
-                &ldquo;Thoda sa desi ghee&rdquo;
-              </p>
-              <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "var(--sage)" }}>
-                Watch the gesture ↗ <span style={{ marginInlineStart: "0.5rem" }}>00:14</span>
-              </p>
-              <div
-                style={{
-                  marginBlockStart: "0.75rem",
-                  paddingBlockStart: "0.65rem",
-                  borderBlockStart: "1px solid var(--border)",
-                  fontSize: "0.84rem",
-                  color: "var(--accent-strong)",
-                }}
-              >
-                ? How do you know the carrots are glossy enough?
-              </div>
-            </div>
+            <HeroCueInspector
+              onOpenStudio={(projectId) => {
+                setShowAdditionalStudio(false);
+                if (projects.some((p) => p.id === projectId)) {
+                  setSelectedId(projectId);
+                }
+                setActiveTab("cues");
+                document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
           </div>
         </div>
       </section>
@@ -673,24 +632,21 @@ export function AndaazWorkspace() {
             <span className="how-num">01</span>
             <h3 className="step-title">Record the moment.</h3>
             <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-              Upload a phone video or record directly in the browser. Let them cook and speak
-              naturally in Hindi, Hinglish, or English.
+              Upload a phone clip or record in-browser in Hindi, Hinglish, or English.
             </p>
           </li>
           <li className="how-card">
             <span className="how-num">02</span>
             <h3 className="step-title">Catch every &ldquo;thoda sa&rdquo;.</h3>
             <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-              AWS Transcribe + ffmpeg burst keyframes around vague cues while Strands Agents
-              highlight the exact ladle, hand, or pan state.
+              Amazon Transcribe and Nova Pro pin burst frames around every hand gesture.
             </p>
           </li>
           <li className="how-card">
             <span className="how-num">03</span>
-            <h3 className="step-title">Verify with voice &amp; live pan check.</h3>
+            <h3 className="step-title">Verify with voice &amp; pan check.</h3>
             <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-              Send a 1-tap `/ask` link so Dadi replies by voice, then snap your own pan mid-cook
-              to ask &ldquo;Does my pan look right?&rdquo;
+              Collect 1-tap family voice notes via `/ask` and compare your pan mid-cook.
             </p>
           </li>
         </ol>
@@ -1551,10 +1507,9 @@ export function AndaazWorkspace() {
             <h2 className="section-heading-lg" style={{ marginBlockStart: "0.4rem" }}>
               Send Dadi a 1-tap voice question link on WhatsApp
             </h2>
-            <p style={{ margin: "0.5rem 0 0", color: "var(--text-secondary)", maxInlineSize: "52ch" }}>
-              She opens `/ask/{activeProject.ask_token || "token"}` on her phone, sees the exact
-              kadai frame, taps the mic to explain &ldquo;thoda sa&rdquo; in Hindi or English, and
-              Strands Agents merge her words straight into the recipe.
+            <p style={{ margin: "0.5rem 0 0", color: "var(--text-secondary)", maxInlineSize: "48ch" }}>
+              One link opens the exact frame on her phone. She taps the mic, and Nova merges her
+              words straight into the step.
             </p>
             <div className="hero-cta-row" style={{ marginBlockStart: "1.1rem" }}>
               <button type="button" className="btn btn-primary" onClick={copyAskLink}>
@@ -1592,7 +1547,7 @@ export function AndaazWorkspace() {
           Explore all 12 regional winter recipes across India
         </h2>
         <p className="hint" style={{ margin: "0 0 0.75rem" }}>
-          Click any dish to load its full visual checkpoints, Hinglish cues, cook voice link, and Pantry basket.
+          Pick a dish to inspect its visual checkpoints, cues, and pantry split.
         </p>
         <div className="discovery-grid">
           {(showAllDiscovery ? WINTER_PRESETS : WINTER_PRESETS.slice(0, 7)).map((preset) => (
@@ -1630,9 +1585,8 @@ export function AndaazWorkspace() {
             <span className="eyebrow">CUSTOM COMMUNITY &amp; FAMILY UPLOADS</span>
             <h2 className="section-heading-lg">Add an additional dish from your kitchen</h2>
             <p style={{ margin: 0, color: "var(--text-secondary)" }}>
-              Have another family recipe not in the 12 winter classics above? Upload any phone
-              clip or record live with your webcam — ffmpeg extracts burst frames and Strands
-              Agents builds its visual checkpoints &amp; cook voice link automatically.
+              Upload a clip or record via webcam to generate visual checkpoints and a cook voice
+              link automatically.
             </p>
             <div className="hero-cta-row" style={{ marginBlockStart: "0.5rem" }}>
               <button
@@ -1677,9 +1631,8 @@ export function AndaazWorkspace() {
               if (customProjects.length === 0) {
                 return (
                   <p style={{ margin: 0, color: "var(--text-muted)" }}>
-                    No custom family videos uploaded yet. Any video you upload or record here
-                    appears in this section with its own `/ask` voice link, `/r` family page,
-                    and Pantry basket.
+                    No custom uploads yet. Added clips appear here with their own `/ask` voice
+                    link, `/r` family page, and Pantry basket.
                   </p>
                 );
               }
@@ -1753,7 +1706,22 @@ export function AndaazWorkspace() {
           </div>
         </div>
       </footer>
+      <CookAlongVoiceButton
+        activeProject={activeProject}
+        onSwitchTab={(tab) => {
+          setShowAdditionalStudio(false);
+          setActiveTab(tab);
+        }}
+        onScrollToStudio={() => {
+          document.getElementById("studio-workspace")?.scrollIntoView({ behavior: "smooth" });
+        }}
+        onOpenUpload={() => {
+          setModalOpen(true);
+          uploadDialogRef.current?.showModal();
+        }}
+        onNotify={(msg) => setStatusMessage(msg)}
+      />
     </div>
-    </>
+    </div>
   );
 }

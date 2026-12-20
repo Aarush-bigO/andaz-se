@@ -5,9 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 from strands import Agent, tool
-from strands.models.anthropic import AnthropicModel
 from strands.models.bedrock import BedrockModel
-from strands.models.openai import OpenAIModel
 
 from app.config import FRAMES_DIR, settings
 from app.schemas import (
@@ -68,25 +66,15 @@ class PanCheckLLMOutput(BaseModel):
     next_action: str
 
 
-def build_strands_model():
+def build_strands_model(*, fast: bool = False):
     provider = settings.active_llm_provider
     if provider == "bedrock":
+        model_id = settings.bedrock_lite_model_id if fast else settings.bedrock_model_id
         return BedrockModel(
             region_name=settings.aws_region,
-            model_id=settings.bedrock_model_id,
+            model_id=model_id,
             max_tokens=4096,
-        ), f"bedrock:{settings.bedrock_model_id}"
-    if provider == "anthropic":
-        return AnthropicModel(
-            client_args={"api_key": settings.anthropic_api_key},
-            model_id=settings.anthropic_model_id,
-            max_tokens=4096,
-        ), f"anthropic:{settings.anthropic_model_id}"
-    if provider == "openai":
-        return OpenAIModel(
-            client_args={"api_key": settings.openai_api_key},
-            model_id=settings.openai_model_id,
-        ), f"openai:{settings.openai_model_id}"
+        ), f"bedrock:{model_id}"
     return None, "demo-local"
 
 
@@ -255,7 +243,7 @@ def _deterministic_fallback_synthesis(
             update={
                 "resolved_meaning": (
                     f"Captured verbatim as '{cue.phrase}' around {cue.timestamp_sec}s "
-                    "(configure ANTHROPIC_API_KEY or Bedrock for Strands Vision)."
+                    "(configure AWS credentials for Amazon Bedrock Nova Pro Vision)."
                 ),
                 "gesture_note": f"Extracted {len(cue.burst_frame_urls)} burst frames around '{cue.phrase}'.",
                 "boxes": [default_box] if cue.burst_frame_urls else [],
@@ -300,7 +288,7 @@ def _deterministic_fallback_synthesis(
 
     notes = [
         f"Processed {len(segments)} transcript segments and {len(updated_cues)} intuitive cues locally.",
-        "Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or AWS Bedrock in .env for live Strands Vision.",
+        "Configure AWS Bedrock credentials in .env for live Amazon Nova Pro & Nova Lite Strands Vision.",
     ]
     return steps, updated_cues, notes, "demo-local"
 
@@ -311,7 +299,7 @@ def merge_cook_answer_with_strands(
     answer_text: str,
 ) -> tuple[str, str]:
     """Merge a cook's voice/text answer back into the recipe preserving their exact words."""
-    model, _ = build_strands_model()
+    model, _ = build_strands_model(fast=True)
     if model is None:
         return f"{cook_name} noted: {answer_text}", answer_text
 
@@ -347,12 +335,12 @@ def run_pan_check_with_strands(
             confidence=0.82,
             diagnosis=(
                 f"Local preview mode: Your photo was received for Step {step.step_number} "
-                f"({step.title}). Target state is '{step.visual_checkpoint.expected_color}' — "
+                f"({step.title}). Target state is '{step.visual_checkpoint.expected_color}': "
                 f"{step.visual_checkpoint.expected_texture}."
             ),
             next_action=(
-                "Add ANTHROPIC_API_KEY, OPENAI_API_KEY, or AWS Bedrock credentials in .env "
-                "for live side-by-side Strands Vision comparison."
+                "Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in .env "
+                "for live side-by-side Amazon Bedrock Nova Pro Vision comparison."
             ),
             reference_frame_url=step.visual_checkpoint.reference_frame_url,
             uploaded_photo_url=uploaded_photo_url,

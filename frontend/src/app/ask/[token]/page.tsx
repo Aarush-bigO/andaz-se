@@ -91,8 +91,8 @@ export default function AskCookPage() {
               Help us complete <em>{payload.title}</em>
             </h2>
             <p style={{ margin: 0, color: "var(--text-secondary)" }}>
-              No app install needed. Tap the mic to answer in your own words — we&apos;ll save
-              your voice note and update the recipe step automatically.
+              No app install needed. Tap the mic to answer in your own words, and we&apos;ll update
+              the recipe step automatically.
             </p>
           </div>
 

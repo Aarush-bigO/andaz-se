@@ -10,8 +10,8 @@
   --accent-strong: #f2a985;
   --accent-ink: #1e140f;
   --saffron: #f0b35e;
-  --sage: #69c291;
-  --sage-soft: rgb(105 194 145 / 0.14);
+  --sage: #f0b35e;
+  --sage-soft: rgb(240 179 94 / 0.14);
   --danger: #ef7d7d;
   --border: rgb(247 239 229 / 0.12);
   --border-strong: rgb(247 239 229 / 0.24);
@@ -61,6 +61,7 @@ select {
 }
 
 .app-shell {
+  position: relative;
   max-inline-size: 1240px;
   inline-size: 100%;
   margin-inline: auto;
@@ -141,7 +142,7 @@ select {
 
 .status-pill.live {
   background: var(--sage-soft);
-  border-color: rgb(105 194 145 / 0.35);
+  border-color: rgb(240 179 94 / 0.35);
   color: var(--sage);
 }
 
@@ -159,12 +160,19 @@ select {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .btn:hover:not(:disabled) {
-  background: rgb(247 239 229 / 0.08);
+  background: rgb(232 148 109 / 0.12);
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.16), 0 6px 18px rgb(232 148 109 / 0.14);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.3), 0 0 22px rgb(240 179 94 / 0.28);
 }
 
 .btn:disabled {
@@ -181,6 +189,12 @@ select {
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-strong);
   border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.24), 0 8px 24px rgb(232 148 109 / 0.28);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 0 0 4px rgb(240 179 94 / 0.34), 0 0 26px rgb(232 148 109 / 0.42);
 }
 
 .btn-recording {
@@ -255,6 +269,8 @@ select {
   position: relative;
   display: grid;
   place-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .arch-showcase {
@@ -318,13 +334,287 @@ select {
   }
 }
 
+/* Live Hero Kadai Cue Inspector (replaces static hero slide) */
+.hero-inspector-card {
+  inline-size: min(100%, 540px);
+  border-radius: 20px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(165deg, #271d17 0%, #17100c 100%);
+  box-shadow: 0 28px 64px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(232 148 109 / 0.08);
+  overflow: clip;
+  display: grid;
+}
+
+.hero-inspector-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  block-size: 38px;
+  padding-inline: 0.9rem;
+  border-block-end: 1px solid var(--border);
+  background: rgb(20 14 11 / 0.72);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.hero-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.hero-window-dots span {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 999px;
+  background: rgb(247 239 229 / 0.22);
+}
+
+.hero-window-dots span:first-child {
+  background: #e8946d;
+}
+
+.hero-inspector-model {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 0.4rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-inspector-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.hero-inspector-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #120d0a;
+  overflow: clip;
+}
+
+.hero-stage-img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.45s ease, transform 0.7s ease;
+}
+
+.hero-stage-img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-stage-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(18 13 10 / 0.45) 0%,
+    transparent 35%,
+    transparent 68%,
+    rgb(18 13 10 / 0.65) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-vision-box {
+  position: absolute;
+  border: 2px solid var(--saffron);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(27 20 16 / 0.7), inset 0 0 22px rgb(240 179 94 / 0.22);
+  transition: top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  overflow: clip;
+}
+
+.hero-box-label {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-start: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(27 20 16 / 0.88);
+  border: 1px solid rgb(240 179 94 / 0.45);
+  color: var(--saffron);
+  font-size: 0.69rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hero-box-scan {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, transparent, var(--saffron), transparent);
+  opacity: 0.8;
+  animation: hero-scan 2.4s ease-in-out infinite;
+}
+
+@keyframes hero-scan {
+  0%,
+  100% {
+    transform: translateY(6px);
+  }
+  50% {
+    transform: translateY(135px);
+  }
+}
+
+.hero-stage-pill {
+  position: absolute;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(22 16 13 / 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-strong);
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-inline-size: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-stage-pill.pill-tl {
+  inset-block-end: 0.65rem;
+  inset-inline-start: 0.7rem;
+  color: var(--text-primary);
+}
+
+.hero-stage-pill.pill-tr {
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.7rem;
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.hero-cue-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+  background: rgb(24 18 14 / 0.9);
+}
+
+@media (max-width: 540px) {
+  .hero-cue-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hero-cue-tab {
+  position: relative;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--border);
+  background: transparent;
+  padding: 0.5rem 0.65rem;
+  text-align: start;
+  display: grid;
+  gap: 0.1rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-cue-tab:nth-child(3n) {
+  border-inline-end: 0;
+}
+
+.hero-cue-tab:nth-child(n + 4) {
+  border-block-end: 0;
+}
+
+.hero-cue-tab:hover {
+  background: rgb(232 148 109 / 0.08);
+  color: var(--text-secondary);
+}
+
+.hero-cue-tab.active {
+  background: rgb(232 148 109 / 0.14);
+  color: var(--text-primary);
+}
+
+.hero-cue-tab.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--saffron));
+}
+
+.cue-tab-time {
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-strong);
+}
+
+.cue-tab-phrase {
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-inspector-footer {
+  block-size: 62px;
+  padding-inline: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgb(20 14 11 / 0.85);
+}
+
+.hero-checkpoint-text {
+  min-inline-size: 0;
+}
+
+.hero-checkpoint-kicker {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--sage);
+}
+
+.hero-checkpoint-text p {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .promise-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.85rem 1.5rem;
-  padding-block: 1rem;
-  border-block: 1px solid var(--border);
+  padding-block: 0.65rem 0.25rem;
   color: var(--text-secondary);
   font-family: var(--font-display), Georgia, serif;
   font-size: 1.05rem;
@@ -420,12 +710,26 @@ select {
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.project-chip:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.12);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.15);
+}
+
+.project-chip:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.28), 0 0 20px rgb(232 148 109 / 0.32);
 }
 
 .project-chip[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  box-shadow: 0 0 18px rgb(232 148 109 / 0.32);
 }
 
 .chip-additional {
@@ -460,14 +764,29 @@ select {
   min-block-size: 48px;
   padding: 0.75rem 1.15rem;
   border: 0;
+  border-radius: 10px 10px 0 0;
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.08);
+}
+
+.tab-btn:active {
+  transform: translateY(1px);
+  background: rgb(232 148 109 / 0.16);
+  box-shadow: inset 0 -10px 20px -10px rgb(232 148 109 / 0.45);
 }
 
 .tab-btn[aria-selected="true"] {
   color: var(--accent);
+  background: rgb(232 148 109 / 0.07);
+  box-shadow: inset 0 -10px 18px -12px rgb(232 148 109 / 0.45);
 }
 
 .tab-btn[aria-selected="true"]::after {
@@ -558,6 +877,17 @@ select {
 .frame-clickable {
   padding: 0;
   cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.frame-clickable:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.18);
+}
+
+.frame-clickable:active {
+  transform: scale(0.99);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.32);
 }
 
 .frame-box img {
@@ -786,7 +1116,7 @@ dialog.app-dialog::backdrop {
 
 .status-banner.ready {
   background: var(--sage-soft);
-  border: 1px solid rgb(105 194 145 / 0.35);
+  border: 1px solid rgb(240 179 94 / 0.35);
   color: #a9e6c4;
 }
 
@@ -846,7 +1176,7 @@ dialog.app-dialog::backdrop {
 }
 
 .toast-success {
-  border-color: rgb(105 194 145 / 0.45);
+  border-color: rgb(240 179 94 / 0.45);
 }
 
 .toast-success .toast-icon {
@@ -1116,11 +1446,23 @@ dialog.app-dialog::backdrop {
   background: var(--saffron);
   cursor: pointer;
   padding: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.cue-pin:hover {
+  transform: translateX(-50%) scale(1.22);
+  box-shadow: 0 0 0 4px rgb(240 179 94 / 0.28);
+}
+
+.cue-pin:active {
+  transform: translateX(-50%) scale(1.1);
+  box-shadow: 0 0 0 6px rgb(232 148 109 / 0.38);
 }
 
 .cue-pin.active {
   background: var(--sage);
   transform: translateX(-50%) scale(1.25);
+  box-shadow: 0 0 12px rgb(240 179 94 / 0.55);
 }
 
 .cue-pin-label {
@@ -1329,6 +1671,13 @@ dialog.app-dialog::backdrop {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.88rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-search-input:hover,
+.header-search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.16);
 }
 
 .btn-compact {
@@ -1361,12 +1710,18 @@ dialog.app-dialog::backdrop {
   cursor: pointer;
   color: var(--text-primary);
   box-shadow: var(--shadow-card);
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease;
 }
 
 .bento-card:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgb(232 148 109 / 0.22), 0 18px 42px rgb(232 148 109 / 0.16);
+}
+
+.bento-card:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.32), 0 0 28px rgb(240 179 94 / 0.24);
 }
 
 .bento-eyebrow {
@@ -1443,7 +1798,18 @@ dialog.app-dialog::backdrop {
   place-items: center;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+
+.circle-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgb(232 148 109 / 0.14);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.16);
+}
+
+.circle-nav-btn:active:not(:disabled) {
+  transform: scale(0.94);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.3);
 }
 
 .circle-nav-btn:disabled {
@@ -1492,6 +1858,7 @@ dialog.app-dialog::backdrop {
   aspect-ratio: 16 / 11;
   border: 1px solid var(--border);
   background: #120d0a;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
 }
 
 .winter-tile-media img {
@@ -1499,6 +1866,17 @@ dialog.app-dialog::backdrop {
   block-size: 100%;
   object-fit: cover;
   transition: transform 0.22s ease;
+}
+
+.winter-tile:hover .winter-tile-media {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgb(232 148 109 / 0.24), 0 12px 26px rgb(232 148 109 / 0.16);
+}
+
+.winter-tile:active .winter-tile-media {
+  transform: scale(0.98);
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgb(232 148 109 / 0.36);
 }
 
 .winter-tile:hover .winter-tile-media img {
@@ -1557,12 +1935,26 @@ dialog.app-dialog::backdrop {
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.12);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.14);
+}
+
+.filter-pill:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.28);
 }
 
 .filter-pill[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  box-shadow: 0 0 18px rgb(232 148 109 / 0.32);
 }
 
 .borderless-steps-grid {
@@ -1737,7 +2129,7 @@ dialog.app-dialog::backdrop {
   justify-content: center;
   gap: 0.4rem;
   text-align: center;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .discovery-pill:hover,
@@ -1745,6 +2137,12 @@ dialog.app-dialog::backdrop {
   border-color: var(--accent);
   color: var(--text-primary);
   background: rgb(232 148 109 / 0.14);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.16), 0 8px 20px rgb(232 148 109 / 0.14);
+}
+
+.discovery-pill:active {
+  transform: scale(0.98);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.3), 0 0 22px rgb(240 179 94 / 0.25);
 }
 
 .winter-tile.selected .winter-tile-media {
@@ -1788,8 +2186,17 @@ dialog.app-dialog::backdrop {
   color: var(--text-primary);
 }
 
+.footer-col a {
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
 .footer-col a:hover {
   color: var(--accent);
+  text-shadow: 0 0 12px rgb(232 148 109 / 0.35);
+}
+
+.footer-col a:active {
+  color: var(--accent-strong);
 }
 
 /* ============================================================================
@@ -1836,7 +2243,7 @@ dialog.app-dialog::backdrop {
       transparent 60%
     ),
     radial-gradient(ellipse at 70% 55%, rgb(240 179 94 / 0.18), transparent 60%),
-    radial-gradient(ellipse at 50% 25%, rgb(105 194 145 / 0.12), transparent 65%);
+    radial-gradient(ellipse at 50% 25%, rgb(240 179 94 / 0.12), transparent 65%);
   filter: blur(28px);
   transform: rotate(-8deg);
   animation: silk-drift 10s ease-in-out infinite alternate;
@@ -1981,8 +2388,13 @@ dialog.app-dialog::backdrop {
 .stripe-bento-card:hover {
   transform: translateY(-4px) scale(1.01);
   border-color: var(--accent);
-  box-shadow: 0 24px 55px rgb(0 0 0 / 0.48);
+  box-shadow: 0 0 0 2px rgb(232 148 109 / 0.24), 0 24px 55px rgb(0 0 0 / 0.48), 0 0 28px rgb(232 148 109 / 0.16);
   z-index: 2;
+}
+
+.stripe-bento-card:active {
+  transform: translateY(-1px) scale(0.99);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.32), 0 0 32px rgb(240 179 94 / 0.26);
 }
 
 .bento-card-head {
@@ -2260,18 +2672,25 @@ dialog.app-dialog::backdrop {
 .atmosphere-item {
   text-align: start;
   padding: 0.45rem 0.7rem;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
   color: var(--text-secondary);
   font-size: 0.84rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .atmosphere-item.active,
 .atmosphere-item:hover {
   background: rgb(232 148 109 / 0.16);
+  border-color: rgb(232 148 109 / 0.32);
   color: var(--accent-strong);
+}
+
+.atmosphere-item:active {
+  transform: scale(0.98);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.24);
 }
 
 .metric-tab-grid {
@@ -2297,7 +2716,18 @@ dialog.app-dialog::backdrop {
   cursor: pointer;
   display: grid;
   gap: 0.25rem;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.metric-tab:hover {
+  color: var(--text-primary);
+  background: rgb(232 148 109 / 0.06);
+}
+
+.metric-tab:active {
+  transform: scale(0.99);
+  background: rgb(232 148 109 / 0.14);
+  box-shadow: inset 0 0 24px rgb(232 148 109 / 0.18);
 }
 
 .metric-tab:last-child {
@@ -2306,7 +2736,8 @@ dialog.app-dialog::backdrop {
 
 .metric-tab.active {
   color: var(--text-primary);
-  background: rgb(232 148 109 / 0.08);
+  background: rgb(232 148 109 / 0.1);
+  box-shadow: inset 0 0 24px rgb(232 148 109 / 0.12);
 }
 
 .metric-tab.active::before,
@@ -2338,10 +2769,11 @@ dialog.app-dialog::backdrop {
 
 .globe-canvas-wrap {
   position: relative;
-  block-size: 360px;
+  block-size: clamp(350px, 42vw, 430px);
   border-block-end: 1px solid var(--border);
   overflow: clip;
-  background: radial-gradient(circle at 50% 100%, rgb(232 148 109 / 0.14), transparent 70%);
+  background: radial-gradient(circle at 50% 102%, rgb(232 148 109 / 0.14), rgb(162 108 228 / 0.06) 44%, transparent 74%);
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
 
 .globe-canvas {
@@ -2361,17 +2793,18 @@ dialog.app-dialog::backdrop {
 
 .globe-caption-pill {
   position: absolute;
-  inset-block-start: 0.9rem;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  padding: 0.32rem 0.85rem;
+  inset-block-start: 0.85rem;
+  inset-inline-end: 0.9rem;
+  pointer-events: none;
+  padding: 0.28rem 0.75rem;
   border-radius: 999px;
-  background: rgb(27 20 16 / 0.86);
-  border: 1px solid var(--border-strong);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  background: rgb(27 20 16 / 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--text-muted);
   white-space: nowrap;
-  max-inline-size: 92%;
+  max-inline-size: calc(100% - 1.8rem);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2505,12 +2938,47 @@ dialog.app-dialog::backdrop {
   color: var(--text-muted);
   font-size: 0.78rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.code-tab-btn:hover {
+  color: var(--text-primary);
+  border-color: rgb(232 148 109 / 0.35);
+  background: rgb(232 148 109 / 0.08);
+}
+
+.code-tab-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.24);
 }
 
 .code-tab-btn.active {
   background: rgb(232 148 109 / 0.14);
   border-color: var(--border-strong);
   color: var(--accent-strong);
+  box-shadow: 0 0 14px rgb(232 148 109 / 0.22);
+}
+
+.pantry-check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  min-block-size: 38px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.pantry-check-row:hover {
+  background: rgb(232 148 109 / 0.08);
+  border-color: rgb(232 148 109 / 0.28);
+}
+
+.pantry-check-row:active {
+  transform: scale(0.99);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.24);
 }
 
 .code-pre {
@@ -2541,10 +3009,230 @@ dialog.app-dialog::backdrop {
   font-weight: 800;
 }
 
+.snow-stage-root {
+  position: relative;
+  min-block-size: 100dvh;
+}
+
+.winter-snow-canvas {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* Hands-Free Hinglish Voice Concierge & Pantry Per-Head Truth */
+.per-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+}
+
+.per-head-value {
+  display: block;
+  margin-block-start: 0.12rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--accent-strong);
+}
+
+.mcp-badge {
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgb(240 179 94 / 0.38);
+  background: rgb(240 179 94 / 0.1);
+  color: var(--saffron);
+  font-size: 0.74rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.voice-concierge-root {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 45;
+  display: grid;
+  justify-items: end;
+  gap: 0.65rem;
+}
+
+.voice-concierge-panel {
+  inline-size: min(320px, calc(100dvw - 2.5rem));
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: rgb(27 20 16 / 0.96);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 22px 54px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(232 148 109 / 0.12);
+  padding: 0.95rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.voice-concierge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.voice-concierge-body {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.voice-heard {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--saffron);
+}
+
+.voice-heard span {
+  color: var(--text-muted);
+}
+
+.voice-reply {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.voice-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.voice-quick-chip {
+  min-block-size: 30px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.voice-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+  padding-block-start: 0.35rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.voice-replay-link {
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+
+.voice-replay-link:hover {
+  text-decoration: underline;
+}
+
+.voice-type-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.voice-type-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.voice-type-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.18);
+  outline: none;
+}
+
+.voice-send-btn {
+  inline-size: 36px;
+  block-size: 36px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: rgb(232 148 109 / 0.14);
+  color: var(--accent-strong);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.voice-send-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.24);
+}
+
+.voice-send-btn:active {
+  transform: scale(0.94);
+}
+
+.voice-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 46px;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: linear-gradient(135deg, #2e2119 0%, #1c1410 100%);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.55), 0 0 18px rgb(232 148 109 / 0.22);
+  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.voice-fab:hover {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgb(232 148 109 / 0.22), 0 14px 34px rgb(232 148 109 / 0.25);
+  transform: translateY(-2px);
+}
+
+.voice-fab:active,
+.voice-fab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px rgb(232 148 109 / 0.32), 0 0 28px rgb(240 179 94 / 0.35);
+}
+
+.voice-fab.listening {
+  border-color: #ef7d7d;
+  box-shadow: 0 0 0 4px rgb(239 125 125 / 0.35), 0 0 28px rgb(239 125 125 / 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .silk-ribbon-aura,
   .marquee-track,
   .live-scan-beam,
+  .hero-box-scan,
   .card-3d-foil::after,
   .mini-wave-bar,
   .signal-line {

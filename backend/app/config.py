@@ -18,18 +18,13 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    model_provider: str = "anthropic"  # bedrock | anthropic | openai
-    anthropic_api_key: str = ""
-    anthropic_model_id: str = "claude-sonnet-4-20250514"
-
-    openai_api_key: str = ""
-    openai_model_id: str = "gpt-4o"
-
+    model_provider: str = "bedrock"
     aws_region: str = "ap-south-1"
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
     s3_bucket_name: str = ""
-    bedrock_model_id: str = "anthropic.claude-3-5-sonnet-20241022-v2:0"
+    bedrock_model_id: str = "amazon.nova-pro-v1:0"
+    bedrock_lite_model_id: str = "amazon.nova-lite-v1:0"
 
     @property
     def has_aws_s3(self) -> bool:
@@ -41,17 +36,6 @@ class Settings(BaseSettings):
 
     @property
     def active_llm_provider(self) -> str | None:
-        pref = self.model_provider.lower().strip()
-        if pref == "bedrock" and self.has_aws_bedrock:
-            return "bedrock"
-        if pref == "anthropic" and self.anthropic_api_key:
-            return "anthropic"
-        if pref == "openai" and self.openai_api_key:
-            return "openai"
-        if self.anthropic_api_key:
-            return "anthropic"
-        if self.openai_api_key:
-            return "openai"
         if self.has_aws_bedrock:
             return "bedrock"
         return None

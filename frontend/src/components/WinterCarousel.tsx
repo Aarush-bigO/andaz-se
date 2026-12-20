@@ -129,29 +129,49 @@ interface WinterCarouselProps {
   onSelectPreset: (preset: WinterPreset) => void;
 }
 
+const LOOP_SETS = [0, 1, 2] as const;
+
 export function WinterCarousel({ activeProjectId, onSelectPreset }: WinterCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
   const [statusMsg, setStatusMsg] = useState("");
+  const isAdjustingRef = useRef(false);
 
-  function syncScrollButtons() {
+  function jumpInstant(el: HTMLDivElement, left: number) {
+    isAdjustingRef.current = true;
+    el.style.scrollBehavior = "auto";
+    el.scrollLeft = left;
+    el.style.scrollBehavior = "";
+    window.requestAnimationFrame(() => {
+      isAdjustingRef.current = false;
+    });
+  }
+
+  function normalizeLoop() {
     const el = trackRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    if (!el || isAdjustingRef.current) return;
+    const setWidth = el.scrollWidth / 3;
+    if (setWidth <= 0) return;
+
+    if (el.scrollLeft < setWidth * 0.35) {
+      jumpInstant(el, el.scrollLeft + setWidth);
+    } else if (el.scrollLeft > setWidth * 1.65) {
+      jumpInstant(el, el.scrollLeft - setWidth);
+    }
   }
 
   useEffect(() => {
-    syncScrollButtons();
-    const onResize = () => syncScrollButtons();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    const el = trackRef.current;
+    if (!el) return;
+    const setWidth = el.scrollWidth / 3;
+    if (setWidth > 0) {
+      jumpInstant(el, setWidth);
+    }
   }, []);
 
   function scrollByCard(dir: -1 | 1) {
     const el = trackRef.current;
     if (!el) return;
+    normalizeLoop();
     const stepPx = Math.max(260, Math.round(el.clientWidth * 0.72));
     el.scrollBy({ left: dir * stepPx, behavior: "smooth" });
     setStatusMsg(dir > 0 ? "Scrolled to next winter recipes" : "Scrolled to previous winter recipes");
@@ -173,7 +193,6 @@ export function WinterCarousel({ activeProjectId, onSelectPreset }: WinterCarous
           <button
             type="button"
             className="circle-nav-btn"
-            disabled={!canPrev}
             onClick={() => scrollByCard(-1)}
             aria-label="Previous winter recipes"
           >
@@ -182,7 +201,6 @@ export function WinterCarousel({ activeProjectId, onSelectPreset }: WinterCarous
           <button
             type="button"
             className="circle-nav-btn"
-            disabled={!canNext}
             onClick={() => scrollByCard(1)}
             aria-label="Next winter recipes"
           >
@@ -197,32 +215,34 @@ export function WinterCarousel({ activeProjectId, onSelectPreset }: WinterCarous
         tabIndex={0}
         role="group"
         aria-label="Winter recipe archives"
-        onScroll={syncScrollButtons}
+        onScroll={normalizeLoop}
       >
-        {WINTER_PRESETS.map((preset, idx) => {
-          const isSelected = activeProjectId === preset.projectId;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${idx + 1} of ${WINTER_PRESETS.length}: ${preset.title}`}
-              aria-pressed={isSelected}
-              className={`winter-tile ${isSelected ? "selected" : ""}`}
-              onClick={() => onSelectPreset(preset)}
-            >
-              <div className="winter-tile-media">
-                <img src={preset.imageUrl} alt={preset.dish} />
-                <span className="tile-tag">{preset.tag}</span>
-              </div>
-              <div className="winter-tile-meta">
-                <strong className="tile-title">{preset.title}</strong>
-                <span className="tile-sub">By {preset.cook} · Open archive ↗</span>
-              </div>
-            </button>
-          );
-        })}
+        {LOOP_SETS.map((setIdx) =>
+          WINTER_PRESETS.map((preset, idx) => {
+            const isSelected = activeProjectId === preset.projectId;
+            return (
+              <button
+                key={`${setIdx}-${preset.id}`}
+                type="button"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${idx + 1} of ${WINTER_PRESETS.length}: ${preset.title}`}
+                aria-pressed={isSelected}
+                className={`winter-tile ${isSelected ? "selected" : ""}`}
+                onClick={() => onSelectPreset(preset)}
+              >
+                <div className="winter-tile-media">
+                  <img src={preset.imageUrl} alt={preset.dish} />
+                  <span className="tile-tag">{preset.tag}</span>
+                </div>
+                <div className="winter-tile-meta">
+                  <strong className="tile-title">{preset.title}</strong>
+                  <span className="tile-sub">By {preset.cook} · Open archive ↗</span>
+                </div>
+              </button>
+            );
+          }),
+        )}
       </div>
 
       <p className="visually-hidden" role="status" aria-live="polite">

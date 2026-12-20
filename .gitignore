@@ -17,6 +17,8 @@ node_modules/
 out/
 dist/
 npm-debug.log*
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts
 
 # Local runtime media & artifacts
 backend/data/

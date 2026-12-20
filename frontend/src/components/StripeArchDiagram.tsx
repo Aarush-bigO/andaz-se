@@ -14,7 +14,7 @@ export function StripeArchDiagram() {
         <span className="eyebrow">DEVELOPER-FIRST AWS ARCHITECTURE</span>
         <h2 className="two-tone-heading">
           Connect video, speech, and vision.{" "}
-          <span>Orchestrated cleanly on AWS Strands Agents with deterministic cues.</span>
+          <span>Orchestrated on AWS Strands with Amazon Nova Pro.</span>
         </h2>
       </div>
 
@@ -61,8 +61,8 @@ export function StripeArchDiagram() {
           </div>
 
           <div className="arch-node node-tr">
-            <strong>Claude / Bedrock</strong>
-            <span>Pan Check + Boxes</span>
+            <strong>Amazon Bedrock</strong>
+            <span>Nova Pro · Pan Check</span>
           </div>
           <div className="arch-node node-br">
             <strong>Pantry &amp; /ask</strong>
@@ -101,13 +101,16 @@ export function StripeArchDiagram() {
 from strands.models.bedrock import BedrockModel
 
 @tool
-def get_detected_vague_cues() -> list[dict]:
+def align_hinglish_cues() -> list[dict]:
     """Align 'thoda sa' & 'andaaz se' timestamps."""
     return [c.model_dump() for c in cues]
 
 agent = Agent(
-    model=BedrockModel(region_name="ap-south-1"),
-    tools=[get_detected_vague_cues],
+    model=BedrockModel(
+        model_id="amazon.nova-pro-v1:0",
+        region_name="ap-south-1",
+    ),
+    tools=[align_hinglish_cues],
     structured_output_model=AgentRecipeSynthesis,
 )
 result = agent(frame_and_transcript_blocks)`
@@ -116,13 +119,16 @@ result = agent(frame_and_transcript_blocks)`
 s3 = boto3.client("s3", region_name="ap-south-1")
 s3.upload_file("kitchen.mp4", bucket, s3_key)
 
-transcribe = boto3.client("transcribe")
+transcribe = boto3.client("transcribe", region_name="ap-south-1")
 transcribe.start_transcription_job(
     TranscriptionJobName=job_name,
     Media={"MediaFileUri": audio_s3_uri},
     IdentifyMultipleLanguages=True,
     LanguageOptions=["hi-IN", "en-IN", "en-US"],
-)`}
+)
+
+# Synthesize visual cues with Amazon Bedrock (Nova Pro / Lite)
+bedrock = boto3.client("bedrock-runtime", region_name="ap-south-1")`}
             </code>
           </pre>
 

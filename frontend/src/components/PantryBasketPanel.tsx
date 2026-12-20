@@ -83,12 +83,8 @@ export function PantryBasketPanel({ project }: PantryBasketPanelProps) {
               return (
                 <label
                   key={ing}
+                  className="pantry-check-row"
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.6rem",
-                    cursor: "pointer",
-                    minBlockSize: "36px",
                     color: isOwned ? "var(--text-muted)" : "var(--text-primary)",
                     textDecoration: isOwned ? "line-through" : "none",
                   }}
@@ -146,6 +142,25 @@ export function PantryBasketPanel({ project }: PantryBasketPanelProps) {
 
           {result && (
             <>
+              <div className="per-head-bar" aria-label="Per-head serving cost truth">
+                <div>
+                  <span className="stat-label">SERVING &amp; BUDGET TRUTH</span>
+                  <strong className="per-head-value">
+                    Serves {4 * multiplier} · ₹
+                    {Math.round(
+                      (result.split_recommended
+                        ? result.split_total_inr
+                        : result.platform_totals[0]?.total_inr ?? result.split_total_inr) /
+                        (4 * multiplier),
+                    )}
+                    /person
+                  </strong>
+                </div>
+                <span className="mcp-badge" title="Swiggy Instamart MCP endpoint">
+                  mcp.swiggy.com/im
+                </span>
+              </div>
+
               <div className={`status-banner ${result.split_recommended ? "ready" : "info"}`}>
                 <strong>{result.verdict}</strong>
                 <p style={{ margin: "0.35rem 0 0", fontSize: "0.82rem", opacity: 0.9 }}>

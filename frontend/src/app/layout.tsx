@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Andaaz Se — Kitchen Wisdom, Visualized",
+  title: "Andaaz Se | Visual Family Recipes on AWS",
   description:
     "Turn unstructured family cooking commentary into beginner-proof visual checkpoints with AWS Transcribe, S3, and AWS Strands Agents.",
 };

@@ -53,8 +53,8 @@ export function AdditionalFeaturePanel({
       </div>
 
       <p style={{ margin: 0, color: "var(--text-secondary)" }}>
-        Keep the 12 regional winter classics untouched and store all your own extra kitchen videos
-        here—each gets its own AWS Strands visual checkpoints, `/ask` voice link, and Pantry basket.
+        Keep the 12 regional winter classics untouched and store your own family clips here with
+        visual checkpoints, `/ask` voice links, and a Pantry basket.
       </p>
 
       <div className="pan-check-layout">
