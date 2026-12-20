@@ -28,7 +28,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
   return (
     <section className="stripe-rail-section" aria-label="Modular interactive capabilities">
       <div style={{ marginBlockEnd: "1.25rem" }}>
-        <span className="eyebrow">MODULAR CULINARY INFRASTRUCTURE</span>
+        <span className="eyebrow">HOW IT ALL FITS TOGETHER</span>
         <h2 className="two-tone-heading">
           Everything needed to preserve family recipes.{" "}
           <span>Live visual cues, pan coaching, and pantry splits.</span>
@@ -48,7 +48,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
               <ArrowUpRight size={14} />
             </span>
           </div>
-          <h3 className="bento-card-title">Live Hinglish cue localization</h3>
+          <h3 className="bento-card-title">Live Hinglish cue pinpointing</h3>
           <p className="bento-card-copy">
             Pins spoken Hinglish phrases directly to burst frames.
           </p>
@@ -91,7 +91,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
               <ArrowUpRight size={14} />
             </span>
           </div>
-          <h3 className="bento-card-title">3D Tactile Recipe Card</h3>
+          <h3 className="bento-card-title">Shareable Family Recipe Card</h3>
           <p className="bento-card-copy">
             Layered archive card with live reduction tracking.
           </p>

@@ -95,7 +95,7 @@ export function InteractiveCueTimeline({ project, onJumpToStep }: InteractiveCue
 
         <span className="timestamp-badge">
           {activeCue
-            ? `Cue Spike: "${activeCue.phrase}" (${Math.round(activeCue.ambiguity_score * 100)}% gap)`
+            ? `Key Cue: "${activeCue.phrase}" (${Math.round(activeCue.ambiguity_score * 100)}% unclear)`
             : activeStep
               ? `Step ${activeStep.step_number}: ${activeStep.title}`
               : "Overview"}
@@ -108,7 +108,7 @@ export function InteractiveCueTimeline({ project, onJumpToStep }: InteractiveCue
           "Video / Audio",
           "Amazon S3",
           "AWS Transcribe",
-          "ffmpeg Burst",
+          "Keyframe Burst",
           "AWS Strands Agents",
           "Visual Checkpoints",
         ].map((node, idx) => (

@@ -56,7 +56,7 @@ type StepFilter = "all" | "with-cue" | "needs-clarify" | "high-gap";
 const PIPELINE_STAGES = [
   "1. Upload to S3",
   "2. AWS Transcribe",
-  "3. ffmpeg Frame Burst",
+  "3. Keyframe Capture",
   "4. Strands Agent Alignment",
 ];
 
@@ -873,7 +873,7 @@ export function AndaazWorkspace() {
                         ["all", `All Steps (${activeProject.steps.length})`],
                         ["with-cue", 'Has "Thoda Sa" Cue'],
                         ["needs-clarify", "Needs Cook Answer"],
-                        ["high-gap", "High Ambiguity 85%+"],
+                        ["high-gap", "Most Unclear 85%+"],
                       ] as const
                     ).map(([key, label]) => (
                       <button
@@ -1232,7 +1232,7 @@ export function AndaazWorkspace() {
                                 }`}
                               >
                                 <strong>
-                                  Verdict: {panResult.status.toUpperCase()} (
+                                  Status: {panResult.status.toUpperCase()} (
                                   {Math.round(panResult.confidence * 100)}% confidence &middot;{" "}
                                   {panResult.provider_used})
                                 </strong>

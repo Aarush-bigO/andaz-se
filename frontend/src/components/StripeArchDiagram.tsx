@@ -14,7 +14,7 @@ export function StripeArchDiagram() {
         <span className="eyebrow">DEVELOPER-FIRST AWS ARCHITECTURE</span>
         <h2 className="two-tone-heading">
           Connect video, speech, and vision.{" "}
-          <span>Orchestrated on AWS Strands with Amazon Nova Pro.</span>
+          <span>Powered by AWS Strands and Amazon Nova Pro.</span>
         </h2>
       </div>
 

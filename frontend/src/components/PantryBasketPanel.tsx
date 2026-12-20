@@ -129,7 +129,7 @@ export function PantryBasketPanel({ project }: PantryBasketPanelProps) {
           <div className="step-header">
             <span className="step-badge">
               <Sparkles size={14} aria-hidden="true" />
-              Quick-Commerce Cart Verdict
+              Best Grocery Cart Split
             </span>
             {loading && <span className="timestamp-badge">Recalculating...</span>}
           </div>
