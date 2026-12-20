@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Camera, Mic, ShoppingBag, Sparkles } from "lucide-react";
 
-interface StripeModularBentoProps {
+interface AndaazModularBentoProps {
   onJumpTab: (tab: "recipe" | "cues" | "pan-check" | "pantry") => void;
 }
 
@@ -13,7 +13,7 @@ const LIVE_CYCLES = [
   { phrase: '"andaaz se doodh daal do"', time: "01:06", badge: "94% fill line", frame: "/media/frames/demo-gajar-halwa/step3_milk_simmer.jpg" },
 ];
 
-export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
+export function AndaazModularBento({ onJumpTab }: AndaazModularBentoProps) {
   const [cycleIdx, setCycleIdx] = useState(0);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
   const current = LIVE_CYCLES[cycleIdx];
 
   return (
-    <section className="stripe-rail-section" aria-label="Modular interactive capabilities">
+    <section className="rail-section" aria-label="Modular interactive capabilities">
       <div style={{ marginBlockEnd: "1.25rem" }}>
         <span className="eyebrow">HOW IT ALL FITS TOGETHER</span>
         <h2 className="two-tone-heading">
@@ -35,11 +35,11 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
         </h2>
       </div>
 
-      {/* Row 1: 66% / 33% Stripe Bento */}
-      <div className="stripe-bento-row1">
+      {/* Row 1: 66% / 33% Feature Bento */}
+      <div className="feature-bento-row1">
         <button
           type="button"
-          className="stripe-bento-card"
+          className="feature-bento-card"
           onClick={() => onJumpTab("cues")}
         >
           <div className="bento-card-head">
@@ -84,7 +84,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
 
         <button
           type="button"
-          className="stripe-bento-card"
+          className="feature-bento-card"
           onClick={() => onJumpTab("recipe")}
         >
           <div className="bento-card-head">
@@ -114,10 +114,10 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
       </div>
 
       {/* Row 2: 3 Equal Columns */}
-      <div className="stripe-bento-row2">
+      <div className="feature-bento-row2">
         <button
           type="button"
-          className="stripe-bento-card"
+          className="feature-bento-card"
           onClick={() => onJumpTab("pan-check")}
         >
           <div className="bento-card-head">
@@ -142,7 +142,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
 
         <button
           type="button"
-          className="stripe-bento-card"
+          className="feature-bento-card"
           onClick={() => onJumpTab("cues")}
         >
           <div className="bento-card-head">
@@ -167,7 +167,7 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
 
         <button
           type="button"
-          className="stripe-bento-card"
+          className="feature-bento-card"
           onClick={() => onJumpTab("pantry")}
         >
           <div className="bento-card-head">

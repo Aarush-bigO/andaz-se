@@ -188,7 +188,7 @@ function buildStarburstRays(count: number): StarburstRay[] {
   return rays;
 }
 
-export function StripeScaleGlobe() {
+export function KitchenScaleGlobe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeTab, setActiveTab] = useState<MetricTabId>("bursts");
   const [atmosphere, setAtmosphere] = useState<AtmospherePreset>("saffron-dusk");
@@ -225,7 +225,7 @@ export function StripeScaleGlobe() {
     let lastTime = performance.now();
     let elapsed = 0;
 
-    // 500 3D rays for the Stripe-style radial starburst dome
+    // 500 3D rays for the radial starburst dome
     const starburstRays = buildStarburstRays(500);
 
     // Dense 1,350-point Fibonacci sphere for the 3D India Kitchen Globe
@@ -318,7 +318,7 @@ export function StripeScaleGlobe() {
       ctx!.restore();
     }
 
-    function drawStripeStarburst(
+    function drawStarburstDome(
       w: number,
       h: number,
       theme: AtmosphereTheme,
@@ -639,7 +639,7 @@ export function StripeScaleGlobe() {
       drawHorizonAura(w, h, theme, pState);
 
       if (activeTab === "bursts" || activeTab === "verbatim") {
-        drawStripeStarburst(w, h, theme, pState, elapsed, activeTab === "verbatim");
+        drawStarburstDome(w, h, theme, pState, elapsed, activeTab === "verbatim");
       } else if (activeTab === "archives") {
         drawIndiaGlobe(w, h, theme, pState, elapsed);
       } else {
@@ -743,7 +743,7 @@ export function StripeScaleGlobe() {
   const activeInfo = METRIC_TABS.find((t) => t.id === activeTab) ?? METRIC_TABS[0];
 
   return (
-    <section className="stripe-rail-section globe-section" aria-label="Scale and kitchen coverage">
+    <section className="rail-section globe-section" aria-label="Scale and kitchen coverage">
       <div className="globe-header">
         <div>
           <span className="eyebrow">SCALE OF INDIAN HOME KITCHENS</span>
@@ -784,7 +784,7 @@ export function StripeScaleGlobe() {
         </div>
       </div>
 
-      {/* 4-column Stripe-style metric tab strip */}
+      {/* 4-column metric tab strip */}
       <div className="metric-tab-grid" role="tablist" aria-label="Platform scale metrics">
         {METRIC_TABS.map((tab) => {
           const isSelected = tab.id === activeTab;

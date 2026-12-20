@@ -41,9 +41,9 @@ import { HeroCueInspector } from "./HeroCueInspector";
 import { InteractiveCueTimeline } from "./InteractiveCueTimeline";
 import { PanCompareSlider } from "./PanCompareSlider";
 import { PantryBasketPanel } from "./PantryBasketPanel";
-import { StripeArchDiagram } from "./StripeArchDiagram";
-import { StripeModularBento } from "./StripeModularBento";
-import { StripeScaleGlobe } from "./StripeScaleGlobe";
+import { AwsArchDiagram } from "./AwsArchDiagram";
+import { AndaazModularBento } from "./AndaazModularBento";
+import { KitchenScaleGlobe } from "./KitchenScaleGlobe";
 import { ToastRegion, type ToastItem, type ToastVariant } from "./ToastRegion";
 import { VoiceRecorderButton } from "./VoiceRecorderButton";
 import { WinterCarousel, WINTER_PRESETS, type WinterPreset } from "./WinterCarousel";
@@ -513,8 +513,8 @@ export function AndaazWorkspace() {
 
       <div className="app-shell">
 
-      {/* Editorial Hero with Stripe 3D Perspective Stage & Animated Silk Ribbon */}
-      <section className="editorial-hero stripe-hero-stage" aria-labelledby="hero-heading">
+      {/* Editorial Hero with 3D Perspective Stage & Animated Silk Ribbon */}
+      <section className="editorial-hero hero-stage" aria-labelledby="hero-heading">
         <div className="silk-ribbon-aura" aria-hidden="true" />
 
         <div style={{ position: "relative", zIndex: 2 }}>
@@ -577,7 +577,7 @@ export function AndaazWorkspace() {
         </div>
       </section>
 
-      {/* Stripe-Style Seamless Infinite Marquee Strip */}
+      {/* Seamless Infinite Marquee Strip */}
       <div className="marquee-rail" aria-label="Featured regional dishes and AWS services">
         <div className="marquee-track">
           {[...WINTER_PRESETS, ...WINTER_PRESETS].map((p, idx) => (
@@ -1494,8 +1494,8 @@ export function AndaazWorkspace() {
 
       <ToastRegion toasts={toasts} onDismiss={dismissToast} suppressed={modalOpen} />
 
-      {/* Stripe-Style 3D Morphing Modular Bento Showcase */}
-      <StripeModularBento
+      {/* 3D Modular Feature Bento Showcase */}
+      <AndaazModularBento
         onJumpTab={(tab) => {
           setShowAdditionalStudio(false);
           setActiveTab(tab);
@@ -1503,11 +1503,11 @@ export function AndaazWorkspace() {
         }}
       />
 
-      {/* Stripe-Style 3D Particle Globe & Metric Switcher */}
-      <StripeScaleGlobe />
+      {/* 3D Particle Globe & Metric Switcher */}
+      <KitchenScaleGlobe />
 
-      {/* Stripe-Style Animated AWS Strands Signal Flow & Code Card */}
-      <StripeArchDiagram />
+      {/* Animated AWS Strands Signal Flow & Code Card */}
+      <AwsArchDiagram />
 
       {/* Swiggy-Style Feature Promo Banner */}
       {activeProject && (

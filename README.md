@@ -270,8 +270,8 @@ andaz-se/
 │           ├── PanCompareSlider.tsx
 │           ├── PantryBasketPanel.tsx
 │           ├── CookAlongVoiceButton.tsx # Hands-free Hinglish Voice Chef
-│           ├── StripeScaleGlobe.tsx     # 500-ray 3D starburst & 1,350-dot India globe
-│           ├── StripeArchDiagram.tsx    # Animated AWS Strands signal diagram
+│           ├── KitchenScaleGlobe.tsx     # 500-ray 3D starburst & 1,350-dot India globe
+│           ├── AwsArchDiagram.tsx    # Animated AWS Strands signal diagram
 │           └── WinterSnowfall.tsx       # Continuous crystalline snowflakes
 ├── docs/screenshots/                    # Live Retina screenshots used in README
 ├── start.sh                             # One-command local launcher

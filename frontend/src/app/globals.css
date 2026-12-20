@@ -75,7 +75,7 @@ select {
 
 .app-shell > *,
 .swiggy-section,
-.stripe-rail-section,
+.rail-section,
 .editorial-hero > * {
   min-inline-size: 0;
 }
@@ -2200,7 +2200,7 @@ dialog.app-dialog::backdrop {
 }
 
 /* ============================================================================
-   Stripe-Grade 3D Depth, Moving Silk Ribbons, Particle Globe & Signal Flow
+   3D Depth, Ambient Silk Ribbons, Particle Globe & AWS Signal Flow
    (Strictly using Andaaz Se dark-clay + terracotta + saffron + sage palette)
    ============================================================================ */
 
@@ -2208,7 +2208,7 @@ dialog.app-dialog::backdrop {
   border-inline: 1px solid rgb(247 239 229 / 0.07);
 }
 
-.stripe-rail-section {
+.rail-section {
   border-block-start: 1px solid var(--border);
   padding-block-start: 2rem;
 }
@@ -2228,7 +2228,7 @@ dialog.app-dialog::backdrop {
 }
 
 /* Live Counter + Hero Silk Ribbon + 3D Stage */
-.stripe-hero-stage {
+.hero-stage {
   position: relative;
 }
 
@@ -2346,28 +2346,28 @@ dialog.app-dialog::backdrop {
   }
 }
 
-/* Stripe 3D Morphing Modular Bento */
-.stripe-bento-row1 {
+/* 3D Modular Feature Bento */
+.feature-bento-row1 {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 1.1rem;
   margin-block-end: 1.1rem;
 }
 
-.stripe-bento-row2 {
+.feature-bento-row2 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.1rem;
 }
 
 @media (max-width: 880px) {
-  .stripe-bento-row1,
-  .stripe-bento-row2 {
+  .feature-bento-row1,
+  .feature-bento-row2 {
     grid-template-columns: 1fr;
   }
 }
 
-.stripe-bento-card {
+.feature-bento-card {
   position: relative;
   text-align: start;
   background: linear-gradient(155deg, #271d17 0%, #1d1511 100%);
@@ -2385,14 +2385,14 @@ dialog.app-dialog::backdrop {
     box-shadow 0.45s ease;
 }
 
-.stripe-bento-card:hover {
+.feature-bento-card:hover {
   transform: translateY(-4px) scale(1.01);
   border-color: var(--accent);
   box-shadow: 0 0 0 2px rgb(232 148 109 / 0.24), 0 24px 55px rgb(0 0 0 / 0.48), 0 0 28px rgb(232 148 109 / 0.16);
   z-index: 2;
 }
 
-.stripe-bento-card:active {
+.feature-bento-card:active {
   transform: translateY(-1px) scale(0.99);
   box-shadow: 0 0 0 4px rgb(232 148 109 / 0.32), 0 0 32px rgb(240 179 94 / 0.26);
 }
@@ -2530,7 +2530,7 @@ dialog.app-dialog::backdrop {
   overflow: clip;
 }
 
-.stripe-bento-card:hover .card-3d-foil {
+.feature-bento-card:hover .card-3d-foil {
   transform: rotateY(4deg) rotateX(-2deg) translateY(-4px);
 }
 
@@ -3239,7 +3239,7 @@ dialog.app-dialog::backdrop {
     animation: none;
   }
   .hero-3d-plane,
-  .stripe-bento-card,
+  .feature-bento-card,
   .card-3d-foil {
     transition: none;
   }

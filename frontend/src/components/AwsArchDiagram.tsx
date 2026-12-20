@@ -5,11 +5,11 @@ import { Terminal } from "lucide-react";
 
 type CodeView = "strands" | "transcribe";
 
-export function StripeArchDiagram() {
+export function AwsArchDiagram() {
   const [codeTab, setCodeTab] = useState<CodeView>("strands");
 
   return (
-    <section className="stripe-rail-section dev-arch-section" aria-label="Developer architecture and AWS Strands flow">
+    <section className="rail-section dev-arch-section" aria-label="Developer architecture and AWS Strands flow">
       <div className="dev-arch-header">
         <span className="eyebrow">DEVELOPER-FIRST AWS ARCHITECTURE</span>
         <h2 className="two-tone-heading">
@@ -70,7 +70,7 @@ export function StripeArchDiagram() {
           </div>
         </div>
 
-        {/* Right: Stripe-style syntax-highlighted Code Editor + Live CLI bar */}
+        {/* Right: Syntax-highlighted Code Editor + Live CLI bar */}
         <div className="code-terminal-card">
           <div className="code-topbar">
             <div style={{ display: "flex", gap: "0.45rem" }}>
