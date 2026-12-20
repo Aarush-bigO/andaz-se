@@ -1,7 +1,11 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "andaz-se-backend"
 version = "0.1.0"
-description = "Andaaz Se backend powered by AWS Strands Agents, S3, and AWS Transcribe"
+description = "Andaaz Se backend powered by AWS Strands Agents, Amazon S3, Amazon Transcribe, and Amazon Bedrock"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -12,11 +16,12 @@ dependencies = [
     "python-dotenv>=1.0.1",
     "boto3>=1.35.0",
     "strands-agents>=0.1.0",
-    "strands-agents[anthropic]>=0.1.0",
-    "strands-agents[openai]>=0.1.0",
     "imageio-ffmpeg>=0.5.1",
     "pillow>=11.0.0",
 ]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
