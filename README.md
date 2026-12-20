@@ -298,5 +298,3 @@ andaz-se/
 
 - **Aarush Bharti** (`@aarush_21`) — [GitHub](https://github.com/Aarush-bigO) · Full-stack architecture, AWS Strands / Bedrock Nova pipeline, frontend UX & deployment
 - **Vansh Parmar** (`@vanshparmar`) — [GitHub](https://github.com/vanshparmar1) · Product flow, 12 regional winter archives, `/ask` & Pantry QA, demo prep
-
-**AI Coding Tools Used:** Built with Antigravity (Gemini) for scaffolding, refactoring, UI polish, and testing.
