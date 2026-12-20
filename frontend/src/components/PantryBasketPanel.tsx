@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ExternalLink, ShoppingBag, Sparkles } from "lucide-react";
 import { optimizeRecipePantry } from "@/lib/api";
 import type { PantryOptimizeResponse, RecipeProject } from "@/lib/types";
@@ -15,24 +15,33 @@ export function PantryBasketPanel({ project }: PantryBasketPanelProps) {
   const [result, setResult] = useState<PantryOptimizeResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const reqSeqRef = useRef(0);
 
   useEffect(() => {
     setOwned([]);
     setMultiplier(1);
+    setResult(null);
     void runOptimize([], 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.id]);
 
   async function runOptimize(nextOwned: string[], nextMult: number) {
+    const seq = ++reqSeqRef.current;
     setLoading(true);
     setError("");
     try {
       const data = await optimizeRecipePantry(project.id, nextOwned, nextMult);
-      setResult(data);
+      if (seq === reqSeqRef.current) {
+        setResult(data);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not optimize pantry basket");
+      if (seq === reqSeqRef.current) {
+        setError(err instanceof Error ? err.message : "Could not optimize pantry basket");
+      }
     } finally {
-      setLoading(false);
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }
 
