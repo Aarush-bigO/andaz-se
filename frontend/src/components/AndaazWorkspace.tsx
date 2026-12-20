@@ -60,6 +60,23 @@ const PIPELINE_STAGES = [
   "4. Strands Agent Alignment",
 ];
 
+function LiveCueTicker() {
+  const [count, setCount] = useState(1428);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCount((c) => c + 1);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="live-gdp-ticker">
+      <span className="eyebrow-dot" aria-hidden="true" />
+      <span>Kitchen cues preserved live:</span>
+      <strong className="tabular-counter">{count.toLocaleString()}</strong>
+    </div>
+  );
+}
+
 export function AndaazWorkspace() {
   const [projects, setProjects] = useState<RecipeProject[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -69,7 +86,6 @@ export function AndaazWorkspace() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [stepFilter, setStepFilter] = useState<StepFilter>("all");
   const [showAllDiscovery, setShowAllDiscovery] = useState<boolean>(false);
-  const [liveCueCount, setLiveCueCount] = useState<number>(1428);
   const [heroTilt, setHeroTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const [loading, setLoading] = useState<boolean>(true);
   const [statusMessage, setStatusMessage] = useState<string>("");
@@ -129,11 +145,7 @@ export function AndaazWorkspace() {
 
   useEffect(() => {
     void loadInitial();
-    const id = window.setInterval(() => {
-      setLiveCueCount((c) => c + 1);
-    }, 2400);
     return () => {
-      window.clearInterval(id);
       stopCameraStream();
     };
   }, []);
@@ -460,6 +472,8 @@ export function AndaazWorkspace() {
           <search className="header-search-wrap">
             <Search size={16} className="header-search-icon" aria-hidden="true" />
             <input
+              id="header-search"
+              name="q"
               type="search"
               aria-label="Search steps, cues, or ingredients"
               placeholder='Search steps, "thoda sa", or ingredients...'
@@ -504,11 +518,7 @@ export function AndaazWorkspace() {
         <div className="silk-ribbon-aura" aria-hidden="true" />
 
         <div style={{ position: "relative", zIndex: 2 }}>
-          <div className="live-gdp-ticker">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            <span>Kitchen cues preserved live:</span>
-            <strong className="tabular-counter">{liveCueCount.toLocaleString()}</strong>
-          </div>
+          <LiveCueTicker />
           <h2 id="hero-heading" className="editorial-title">
             Some recipes
             <br />

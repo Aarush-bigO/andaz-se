@@ -95,6 +95,10 @@ export function WinterSnowfall() {
 
     function render(now: number) {
       if (!ctx) return;
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       if (!prefersReducedMotion) {
@@ -143,13 +147,22 @@ export function WinterSnowfall() {
       }
     }
 
+    function handleVisibility() {
+      if (!document.hidden && !rafId && !prefersReducedMotion) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(render);
+      }
+    }
+
     resize();
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", handleVisibility);
     rafId = window.requestAnimationFrame(render);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 

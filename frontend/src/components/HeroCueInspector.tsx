@@ -202,14 +202,21 @@ export function HeroCueInspector({ onOpenStudio }: HeroCueInspectorProps) {
 
       {/* Real Food Keyframe + Animated Nova Pro Bounding Box */}
       <div className="hero-inspector-stage">
-        {HERO_FRAMES.map((item, idx) => (
-          <img
-            key={item.id}
-            src={item.frameUrl}
-            alt={item.title}
-            className={`hero-stage-img ${idx === activeIdx ? "active" : ""}`}
-          />
-        ))}
+        {HERO_FRAMES.map((item, idx) => {
+          const isCurrent = idx === activeIdx;
+          const isNext = idx === (activeIdx + 1) % HERO_FRAMES.length;
+          if (!isCurrent && !isNext) return null;
+          return (
+            <img
+              key={item.id}
+              src={item.frameUrl}
+              alt={item.title}
+              decoding="async"
+              fetchPriority={isCurrent ? "high" : "low"}
+              className={`hero-stage-img ${isCurrent ? "active" : ""}`}
+            />
+          );
+        })}
         <div className="hero-stage-scrim" aria-hidden="true" />
 
         {/* Animated Vision Bounding Box */}

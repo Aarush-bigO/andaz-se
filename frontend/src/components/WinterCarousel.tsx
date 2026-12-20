@@ -232,7 +232,7 @@ export function WinterCarousel({ activeProjectId, onSelectPreset }: WinterCarous
                 onClick={() => onSelectPreset(preset)}
               >
                 <div className="winter-tile-media">
-                  <img src={preset.imageUrl} alt={preset.dish} />
+                  <img src={preset.imageUrl} alt={preset.dish} loading="lazy" decoding="async" />
                   <span className="tile-tag">{preset.tag}</span>
                 </div>
                 <div className="winter-tile-meta">

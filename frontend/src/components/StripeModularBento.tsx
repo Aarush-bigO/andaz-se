@@ -60,6 +60,8 @@ export function StripeModularBento({ onJumpTab }: StripeModularBentoProps) {
                   key={item.time}
                   src={item.frame}
                   alt={item.phrase}
+                  loading="lazy"
+                  decoding="async"
                   className={`live-cue-img ${idx === cycleIdx ? "active" : ""}`}
                 />
               ))}
